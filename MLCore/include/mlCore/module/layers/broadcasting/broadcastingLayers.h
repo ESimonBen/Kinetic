@@ -23,7 +23,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">Element type of the tensor (data type stored in the tensor).</typeparam>
 		/// <param name="input">The input tensor to reshape. Passed by const reference. If input.Rank() == 1 the tensor is reshaped directly to m_TargetShape; otherwise the batch dimension (input.Dims()[0]) is kept and the rest of the dimensions are replaced by m_TargetShape.</param>
 		/// <returns>A TensorCore::Tensor containing the reshaped tensor. For rank-1 input, the result has m_TargetShape; for higher-rank input, the result has the input batch dimension followed by m_TargetShape.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	private:
 		const Utils::Shape m_TargetShape; /// Target shape for the input to be reshaped to.
@@ -47,7 +47,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double, int).</typeparam>
 		/// <param name="input">The input tensor to be flattened (passed as a const reference).</param>
 		/// <returns>A TensorCore::Tensor containing the flattened representation of the input tensor.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 	};
 
 	/// <summary>
@@ -71,7 +71,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double, int).</typeparam>
 		/// <param name="input">The input tensor to be unflattened (reshaped). Passed by const reference.</param>
 		/// <returns>A TensorCore::Tensor containing the unflattened (reshaped) result. The output shape is determined by the layer's m_Dim and m_InnerShape configuration.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	private:
 		size_t m_Dim; /// Dimension to be unflattened

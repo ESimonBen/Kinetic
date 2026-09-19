@@ -1,10 +1,10 @@
-#include "tensorDataset.h"
 /// tensorDataset.inl
 
 namespace MLCore::Data {
 	template <typename T>
 	inline TensorDataset<T>::TensorDataset(const TensorCore::Tensor<T>& inputs, const TensorCore::Tensor<T>& targets)
-		: m_Inputs(CopyToSharedArena(inputs)), m_Targets(CopyToSharedArena(targets)) {
+		: m_Inputs((&inputs.GetAllocator() == &Runtime::MLContext::GetSharedAllocator()) ? inputs : CopyToSharedArena(inputs)),
+		  m_Targets((&targets.GetAllocator() == &Runtime::MLContext::GetSharedAllocator()) ? targets : CopyToSharedArena(targets)) {
 		if (m_Inputs.IsEmpty() || m_Targets.IsEmpty()) {
 			throw std::runtime_error("ERROR: TensorDataset: Inputs/targets cannot be empty");
 		}
@@ -12,6 +12,9 @@ namespace MLCore::Data {
 		if (m_Inputs.Dims()[0] != m_Targets.Dims()[0]) {
 			throw std::runtime_error("ERROR: TensorDataset: Inputs/targets sample count mismatch");
 		}
+
+		m_Inputs.SetRequiresGrad(true);
+		m_Targets.SetRequiresGrad(true);
 
 		#ifdef MLCORE_DEBUG
 			m_Inputs.GetAllocator().RegisterPersistent(m_Inputs.Data(), m_Inputs.NumElements() * sizeof(T));

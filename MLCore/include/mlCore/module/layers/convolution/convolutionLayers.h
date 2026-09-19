@@ -30,16 +30,20 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 1D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	protected:
+		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
+
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.
 		/// </summary>
 		/// <typeparam name="T">The numeric type of the layer's parameter data (for example, float or double).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If non-empty, a dot is inserted before the suffix (e.g., "prefix.kernel"); if empty, the suffix alone is used (e.g., "kernel").</param>
 		/// <param name="out">Reference to a vector where NamedParameter entries will be appended. This function emplaces entries for the layer's "kernel" and "bias" parameters.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out);
 
 		/// <summary>
 		/// Appends this Conv1DLayer's named constant parameters (kernel and bias) to the provided output vector, using an optional name prefix.
@@ -47,7 +51,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The numeric/tensor element type used by the layer (the type parameter for ConstNamedParameter).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If empty, the parameter suffixes "kernel" and "bias" are used as-is; otherwise the prefix and suffix are joined with a '.' (e.g., "prefix.kernel").</param>
 		/// <param name="out">Reference to a vector that will receive ConstNamedParameter entries for the layer's kernel and bias; entries are appended to the vector.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const;
 
 	private:
 		Parameter<T> m_Kernel; /// Member variable that holds a kernel parameter as a Parameter instance.
@@ -90,16 +94,20 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 2D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	protected:
+		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
+
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.
 		/// </summary>
 		/// <typeparam name="T">The numeric type of the layer's parameter data (for example, float or double).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If non-empty, a dot is inserted before the suffix (e.g., "prefix.kernel"); if empty, the suffix alone is used (e.g., "kernel").</param>
 		/// <param name="out">Reference to a vector where NamedParameter entries will be appended. This function emplaces entries for the layer's "kernel" and "bias" parameters.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out);
 
 		/// <summary>
 		/// Appends this Conv2DLayer's named constant parameters (kernel and bias) to the provided output vector, using an optional name prefix.
@@ -107,7 +115,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The numeric/tensor element type used by the layer (the type parameter for ConstNamedParameter).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If empty, the parameter suffixes "kernel" and "bias" are used as-is; otherwise the prefix and suffix are joined with a '.' (e.g., "prefix.kernel").</param>
 		/// <param name="out">Reference to a vector that will receive ConstNamedParameter entries for the layer's kernel and bias; entries are appended to the vector.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const;
 
 	private:
 		Parameter<T> m_Kernel; /// Member variable that holds a kernel parameter as a Parameter instance.
@@ -156,16 +164,20 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 2D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	protected:
+		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
+
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.
 		/// </summary>
 		/// <typeparam name="T">The numeric type of the layer's parameter data (for example, float or double).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If non-empty, a dot is inserted before the suffix (e.g., "prefix.kernel"); if empty, the suffix alone is used (e.g., "kernel").</param>
 		/// <param name="out">Reference to a vector where NamedParameter entries will be appended. This function emplaces entries for the layer's "kernel" and "bias" parameters.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out);
 
 		/// <summary>
 		/// Appends this Conv3DLayer's named constant parameters (kernel and bias) to the provided output vector, using an optional name prefix.
@@ -173,7 +185,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The numeric/tensor element type used by the layer (the type parameter for ConstNamedParameter).</typeparam>
 		/// <param name="name">Optional prefix for parameter names. If empty, the parameter suffixes "kernel" and "bias" are used as-is; otherwise the prefix and suffix are joined with a '.' (e.g., "prefix.kernel").</param>
 		/// <param name="out">Reference to a vector that will receive ConstNamedParameter entries for the layer's kernel and bias; entries are appended to the vector.</param>
-		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const override;
+		virtual void CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const;
 
 	private:
 		Parameter<T> m_Kernel; /// Member variable that holds a kernel parameter as a Parameter instance.

@@ -124,41 +124,41 @@ TEST_SUITE("Activation Function Tests") {
         }
 	}
 
-	TEST_CASE("Softmax") {
-        SUBCASE("Softmax Uniform Input") {
+	TEST_CASE("SoftmaxAll") {
+        SUBCASE("SoftmaxAll Uniform Input") {
             Tensor<float> A({ 3 });
 
             A.Fill(0.0f);
 
-            auto B = Softmax(A);
+            auto B = SoftmaxAll(A);
 
             CHECK(B[0] == doctest::Approx(1.0f / 3.0f));
             CHECK(B[1] == doctest::Approx(1.0f / 3.0f));
             CHECK(B[2] == doctest::Approx(1.0f / 3.0f));
         }
 
-        SUBCASE("Softmax probabilities sum to one") {
+        SUBCASE("SoftmaxAll probabilities sum to one") {
             Tensor<float> A({ 3 });
 
             A[0] = 1.0f;
             A[1] = 2.0f;
             A[2] = 3.0f;
 
-            auto B = Softmax(A);
+            auto B = SoftmaxAll(A);
 
             float sum = B[0] + B[1] + B[2];
 
             CHECK(sum == doctest::Approx(1.0f));
         }
 
-        SUBCASE("Softmax handles large values") {
+        SUBCASE("SoftmaxAll handles large values") {
             Tensor<float> A({ 3 });
 
             A[0] = 1000.0f;
             A[1] = 1001.0f;
             A[2] = 1002.0f;
 
-            auto B = Softmax(A);
+            auto B = SoftmaxAll(A);
 
             float sum = B[0] + B[1] + B[2];
 
@@ -174,41 +174,41 @@ TEST_SUITE("Activation Function Tests") {
 
             A.SetRequiresGrad(true);
 
-            auto B = Softmax(A);
+            auto B = SoftmaxAll(A);
 
             CHECK(B.RequiresGrad());
         }
 	}
 
-	TEST_CASE("AxisSoftmax") {
-        SUBCASE("AxisSoftmax rows sum to one") {
+	TEST_CASE("Softmax") {
+        SUBCASE("Softmax rows sum to one") {
             Tensor<float> A({ 2,3 });
 
             for (size_t i = 0; i < 6; i++) {
                 A[i] = static_cast<float>(i + 1);
             }
 
-            auto B = AxisSoftmax(A, 1);
+            auto B = Softmax(A, 1);
 
             CHECK(B[0] + B[1] + B[2] == doctest::Approx(1.0f));
             CHECK(B[3] + B[4] + B[5] == doctest::Approx(1.0f));
         }
 
-        SUBCASE("AxisSoftmax throws on invalid axis") {
+        SUBCASE("Softmax throws on invalid axis") {
             Tensor<float> A({ 2,3 });
 
             CHECK_THROWS_AS(
-                AxisSoftmax(A, 5),
+                Softmax(A, 5),
                 std::out_of_range
             );
         }
 
-        SUBCASE("AxisSoftmax propagates requires-grad") {
+        SUBCASE("Softmax propagates requires-grad") {
             Tensor<float> A({ 2,3 });
 
             A.SetRequiresGrad(true);
 
-            auto B = AxisSoftmax(A, 1);
+            auto B = Softmax(A, 1);
 
             CHECK(B.RequiresGrad());
         }
@@ -222,7 +222,7 @@ TEST_SUITE("Activation Function Tests") {
                 A[i] = static_cast<float>(i + 1);
             }
 
-            auto B = AxisLogSoftmax(A, 1);
+            auto B = LogSoftmax(A, 1);
 
             float row1 =
                 std::exp(B[0]) +
@@ -238,21 +238,21 @@ TEST_SUITE("Activation Function Tests") {
             CHECK(row2 == doctest::Approx(1.0f));
         }
 
-        SUBCASE("AxisLogSoftmax throws on invalid axis") {
+        SUBCASE("LogSoftmax throws on invalid axis") {
             Tensor<float> A({ 2,3 });
 
             CHECK_THROWS_AS(
-                AxisLogSoftmax(A, 10),
+                LogSoftmax(A, 10),
                 std::out_of_range
             );
         }
 
-        SUBCASE("AxisLogSoftmax propagates requires-grad") {
+        SUBCASE("LogSoftmax propagates requires-grad") {
             Tensor<float> A({ 2,3 });
 
             A.SetRequiresGrad(true);
 
-            auto B = AxisLogSoftmax(A, 1);
+            auto B = LogSoftmax(A, 1);
 
             CHECK(B.RequiresGrad());
         }

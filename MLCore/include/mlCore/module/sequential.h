@@ -1,4 +1,4 @@
- /// sequential.h
+/// sequential.h
 #pragma once
 #include <mlCore/module/module.h>
 
@@ -46,7 +46,7 @@ namespace MLCore::NN {
 		/// Adds a module to this Sequential container by transferring ownership of the provided unique_ptr.
 		/// </summary>
 		/// <typeparam name="T">The value type used by the Module and Sequential instantiations.</typeparam>
-		/// <param name="mod">A std::unique_ptr to a Module<T> to add. Ownership is transferred (moved) into the Sequential; after the call the local pointer is null.</param>
+		/// <param name="mod">A std::unique_ptr to a Module to add. Ownership is transferred (moved) into the Sequential; after the call the local pointer is null.</param>
 		void Add(std::unique_ptr<Module<T>> mod);
 
 		/// <summary>
@@ -55,7 +55,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type stored in the tensors (for example float or double).</typeparam>
 		/// <param name="input">The input tensor to process (passed by const reference).</param>
 		/// <returns>A new tensor containing the result after sequentially applying all submodules; the original input is not modified.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 	};
 }
 

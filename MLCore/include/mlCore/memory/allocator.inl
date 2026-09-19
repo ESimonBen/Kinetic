@@ -10,7 +10,7 @@
 namespace MLCore::Memory {
 	inline ArenaAllocator::ArenaAllocator(size_t arenaSize)
 		: m_ArenaCapacity(arenaSize), m_Offset(0) {
-		m_Arena = static_cast<char*>(std::malloc(arenaSize));
+		m_Arena = std::malloc(arenaSize);
 
 		if (!m_Arena) {
 			throw std::bad_alloc();
@@ -62,7 +62,7 @@ namespace MLCore::Memory {
 
 		m_Offset += adjustment;
 
-		T* result = reinterpret_cast<T*>(m_Arena + m_Offset);
+		T* result = reinterpret_cast<T*>(static_cast<char*>(m_Arena) + m_Offset);
 
 		#ifdef MLCORE_DEBUG
 			std::memset(result, 0xCD, requiredBytes); /// Set each byte of "result" to the value 0xCD for "requiredBytes" number of bytes
@@ -115,7 +115,7 @@ namespace MLCore::Memory {
 				assert(rangeOffset + bytes <= checkpoint && "RestoreCheckpoint would reclaim a registered persistent allocation — the checkpoint was taken before this object was constructed");
 			}
 			
-			std::memset(m_Arena + checkpoint, 0xDD, m_Offset - checkpoint);
+			std::memset(static_cast<char*>(m_Arena) + checkpoint, 0xDD, m_Offset - checkpoint);
 		#endif
 
 		m_Offset = checkpoint;

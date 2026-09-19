@@ -2,6 +2,7 @@
 #pragma once
 #include <memory>
 #include <vector>
+#include <ostream>
 #include <mlCore/utils/shape.h>
 #include <mlCore/utils/strides.h>
 #include <mlCore/memory/storage.h>
@@ -110,76 +111,6 @@ namespace MLCore::TensorCore {
 		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
 		/// <param name="impl">A std::shared_ptr to the underlying implementation. The pointer is moved into the Tensor's internal implementation member (m_Impl).</param>
 		Tensor(std::shared_ptr<Impl> impl);
-
-		/// <summary>
-		/// Creates a Tensor with the specified shape and fills all elements with zero (using static_cast(0)).
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
-		/// <param name="shape">The shape or dimensions of the tensor to create (passed by const reference).</param>
-		/// <returns>A Tensor of the given shape with every element initialized to zero.</returns>
-		static Tensor<T> Zeros(const Utils::Shape& shape);
-
-		/// <summary>
-		/// Creates a Tensor filled with zeros using the specified dimensions.
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the tensor (type of each entry).</typeparam>
-		/// <param name="dims">An initializer_list of dimension sizes; each element specifies the size of a corresponding tensor dimension.</param>
-		/// <returns>A Tensor with the given shape where all elements are initialized to the zero value of type T.</returns>
-		static Tensor<T> Zeros(std::initializer_list<size_t> dims);
-
-		/// <summary>
-		/// Creates a Tensor with the specified shape. (Note: the implementation initializes elements to zero; the method name suggests ones.)
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
-		/// <param name="shape">The desired shape of the tensor to create.</param>
-		/// <returns>A Tensor with the given shape. The current implementation fills all elements with value 0 (despite the method name).</returns>
-		static Tensor<T> Ones(const Utils::Shape& shape);
-
-		/// <summary>
-		/// Creates a Tensor with the specified dimensions where all elements are initialized to one.
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the returned tensor.</typeparam>
-		/// <param name="dims">An initializer_list of dimension sizes; each value specifies the size of the corresponding tensor dimension (converted to a Utils::Shape).</param>
-		/// <returns>A Tensor with the given shape and all elements set to one.</returns>
-		static Tensor<T> Ones(std::initializer_list<size_t> dims);
-
-		/// <summary>
-		/// Creates a Tensor of the specified shape with all elements initialized to a given value.
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
-		/// <param name="shape">The shape (dimensions and sizes) of the tensor to create.</param>
-		/// <param name="value">The value used to initialize every element of the tensor.</param>
-		/// <returns>A Tensor instance with the specified shape and every element set to value.</returns>
-		static Tensor<T> Custom(const Utils::Shape& shape, const T& value);
-
-		/// <summary>
-		/// Creates a tensor with the specified dimensions, with every element initialized to the given value.
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
-		/// <param name="dims">An initializer_list of sizes that specifies the shape (size of each dimension) of the tensor.</param>
-		/// <param name="value">The value used to initialize every element in the returned tensor.</param>
-		/// <returns>A Tensor of the specified shape with all elements set to value.</returns>
-		static Tensor<T> Custom(std::initializer_list<size_t> dims, const T& value);
-
-		/// <summary>
-		/// Creates a 1-D Tensor whose elements form an arithmetic sequence starting at start and advancing by stepSize toward end (end is exclusive). Returns an empty Tensor if start == end or if the step does not progress toward end. Throws std::runtime_error if stepSize is 0.
-		/// </summary>
-		/// <typeparam name="T">The tensor element type. Must support comparison and the arithmetic operations required to compute and increment the sequence (used by FillRange).</typeparam>
-		/// <param name="start">The starting value of the sequence (included).</param>
-		/// <param name="end">The end bound; values are generated up to but not including this value.</param>
-		/// <param name="stepSize">The step increment between consecutive elements. Must be non-zero. A positive step produces an increasing sequence when start &lt; end; a negative step produces a decreasing sequence when start &gt; end. If the step direction does not move start toward end, the function returns an empty Tensor.</param>
-		/// <returns>A 1-D Tensor containing the generated sequence. If no elements are produced (start == end or incompatible step direction), an empty Tensor is returned. Throws std::runtime_error when stepSize is zero.</returns>
-		static Tensor<T> Range(const T& start, const T& end, T stepSize = static_cast<T>(1));
-
-		/// <summary>
-		/// Creates a Tensor containing a linearly spaced sequence of numElements values from start to end (inclusive). Throws std::runtime_error if numElements is negative.
-		/// </summary>
-		/// <typeparam name="T">The element type stored in the Tensor. Must support construction/assignment from integer values and arithmetic operations used for interpolation (subtraction, addition, multiplication/division by scalar).</typeparam>
-		/// <param name="start">The starting value of the sequence (value at index 0).</param>
-		/// <param name="end">The ending value of the sequence (value at the last index).</param>
-		/// <param name="numElements">The number of elements to generate. If 0, returns an empty Tensor. If 1, returns a Tensor with a single element equal to start. Must be >= 0.</param>
-		/// <returns>A Tensor of length numElements with values linearly interpolated between start and end (start at index 0, end at index numElements-1).</returns>
-		static Tensor<T> LinSpace(const T& start, const T& end, int64_t numElements);
 
 		/// <summary>
 		/// Creates and returns a deep copy of this tensor.
@@ -321,7 +252,7 @@ namespace MLCore::TensorCore {
 		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
 		/// <param name="i">Zero-based linear index of the element to access.</param>
 		/// <returns>A mutable reference (T&) to the element at index i. Throws std::out_of_range if i is out of range (i >= NumElements()).</returns>
-		T& operator[](size_t i);
+		T& operator[](int64_t i);
 
 		/// <summary>
 		/// Returns a const reference to the element at the given linear index, performing bounds checking.
@@ -329,7 +260,7 @@ namespace MLCore::TensorCore {
 		/// <typeparam name="T">The element type stored in the Tensor.</typeparam>
 		/// <param name="i">Linear (flattened) index of the element. Must be less than NumElements(); throws std::out_of_range if the index is out of bounds.</param>
 		/// <returns>A const reference to the element at index i within the tensor's storage (takes the internal offset into account).</returns>
-		const T& operator[](size_t i) const;
+		const T& operator[](int64_t i) const;
 
 		/// <summary>
 		/// Return a reference to the tensor element identified by the given multi-dimensional indices. The indices are flattened to compute the element offset and validated; an exception is thrown if out of range.
@@ -337,7 +268,7 @@ namespace MLCore::TensorCore {
 		/// <typeparam name="T">The type of elements stored in the tensor.</typeparam>
 		/// <param name="indices">A vector of zero-based indices, one per tensor dimension (its length must match the tensor rank). The indices are flattened to compute the element offset; if the resulting offset is outside the valid range, std::out_of_range is thrown.</param>
 		/// <returns>A reference to the element of type T at the specified indices (T&). This allows modifying the element. May throw std::out_of_range on invalid indices.</returns>
-		T& operator()(const std::vector<size_t>& indices);
+		T& operator()(const std::vector<int64_t>& indices);
 
 		/// <summary>
 		/// Returns a const reference to the tensor element at the specified multi-dimensional indices. Computes a flattened offset from the provided indices, checks bounds, and throws std::out_of_range if the offset is outside the tensor.
@@ -345,7 +276,7 @@ namespace MLCore::TensorCore {
 		/// <typeparam name="T">The element type stored in the Tensor.</typeparam>
 		/// <param name="indices">A vector of size_t representing the multi-dimensional indices into the tensor. The vector length should match the tensor's rank; it is flattened to a single offset for element access.</param>
 		/// <returns>A const reference to the element of type T at the computed index.</returns>
-		const T& operator()(const std::vector<size_t>& indices) const;
+		const T& operator()(const std::vector<int64_t>& indices) const;
 
 		/// <summary>
 		/// Returns a mutable reference to the tensor element identified by the provided compile-time integral indices.
@@ -493,6 +424,12 @@ namespace MLCore::TensorCore {
 		/// <returns>true if the tensor's memory layout is contiguous (including empty shapes and any dimension of size zero); false if a stride mismatch indicates a non-contiguous layout.</returns>
 		bool IsContiguous() const;
 
+		/// <summary>
+		/// Prints the tensor to standard output using the PrintTensor helper with a formatting parameter of 3.
+		/// </summary>
+		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+		void Print() const;
+
 	private:
 		/// <summary>
 		/// Computes the linear offset into the tensor's underlying storage for a given multi-dimensional index. Validates that the provided index vector has the correct rank and that each index is within bounds.
@@ -507,12 +444,109 @@ namespace MLCore::TensorCore {
 		/// </summary>
 		/// <typeparam name="T">Element type stored in the Tensor (the template parameter of the Tensor class; not used directly by this method).</typeparam>
 		/// <param name="index">Linear (flattened) index into the tensor's storage. Must be less than NumElements(); otherwise the function throws std::out_of_range.</param>
-		/// <returns>A std::vector<size_t> of length Rank(), containing the multi-dimensional indices corresponding to the given linear index. Element j is the index along dimension j (0-based); the last dimension (Rank()-1) is the fastest-varying.</returns>
+		/// <returns>A std::vector of length Rank(), containing the multi-dimensional indices corresponding to the given linear index. Element j is the index along dimension j (0-based); the last dimension (Rank()-1) is the fastest-varying.</returns>
 		std::vector<size_t> UnflattenIndex(size_t index) const;
 
 	private:
 		std::shared_ptr<Impl> m_Impl; /// A shared pointer that holds or references the Impl instance associated with this object.
 	};
+
+	template <typename T>
+	/// <summary>
+		/// Creates a Tensor with the specified shape and fills all elements with zero (using static_cast(0)).
+		/// </summary>
+		/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+		/// <param name="shape">The shape or dimensions of the tensor to create (passed by const reference).</param>
+		/// <returns>A Tensor of the given shape with every element initialized to zero.</returns>
+	static Tensor<T> Zeros(const Utils::Shape& shape);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a Tensor filled with zeros using the specified dimensions.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the tensor (type of each entry).</typeparam>
+	/// <param name="dims">An initializer_list of dimension sizes; each element specifies the size of a corresponding tensor dimension.</param>
+	/// <returns>A Tensor with the given shape where all elements are initialized to the zero value of type T.</returns>
+	static Tensor<T> Zeros(std::initializer_list<size_t> dims);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a Tensor with the specified shape. (Note: the implementation initializes elements to zero; the method name suggests ones.)
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+	/// <param name="shape">The desired shape of the tensor to create.</param>
+	/// <returns>A Tensor with the given shape. The current implementation fills all elements with value 0 (despite the method name).</returns>
+	static Tensor<T> Ones(const Utils::Shape& shape);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a Tensor with the specified dimensions where all elements are initialized to one.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the returned tensor.</typeparam>
+	/// <param name="dims">An initializer_list of dimension sizes; each value specifies the size of the corresponding tensor dimension (converted to a Utils::Shape).</param>
+	/// <returns>A Tensor with the given shape and all elements set to one.</returns>
+	static Tensor<T> Ones(std::initializer_list<size_t> dims);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a Tensor of the specified shape with all elements initialized to a given value.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+	/// <param name="shape">The shape (dimensions and sizes) of the tensor to create.</param>
+	/// <param name="value">The value used to initialize every element of the tensor.</param>
+	/// <returns>A Tensor instance with the specified shape and every element set to value.</returns>
+	static Tensor<T> Custom(const Utils::Shape& shape, const T& value);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a tensor with the specified dimensions, with every element initialized to the given value.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+	/// <param name="dims">An initializer_list of sizes that specifies the shape (size of each dimension) of the tensor.</param>
+	/// <param name="value">The value used to initialize every element in the returned tensor.</param>
+	/// <returns>A Tensor of the specified shape with all elements set to value.</returns>
+	static Tensor<T> Custom(std::initializer_list<size_t> dims, const T& value);
+
+	template <typename T>
+	/// <summary>
+	/// Creates a 1-D Tensor whose elements form an arithmetic sequence starting at start and advancing by stepSize toward end (end is exclusive). Returns an empty Tensor if start == end or if the step does not progress toward end. Throws std::runtime_error if stepSize is 0.
+	/// </summary>
+	/// <typeparam name="T">The tensor element type. Must support comparison and the arithmetic operations required to compute and increment the sequence (used by FillRange).</typeparam>
+	/// <param name="start">The starting value of the sequence (included).</param>
+	/// <param name="end">The end bound; values are generated up to but not including this value.</param>
+	/// <param name="stepSize">The step increment between consecutive elements. Must be non-zero. A positive step produces an increasing sequence when start &lt; end; a negative step produces a decreasing sequence when start &gt; end. If the step direction does not move start toward end, the function returns an empty Tensor.</param>
+	/// <returns>A 1-D Tensor containing the generated sequence. If no elements are produced (start == end or incompatible step direction), an empty Tensor is returned. Throws std::runtime_error when stepSize is zero.</returns>
+	static Tensor<T> Range(const T& start, const T& end, T stepSize = static_cast<T>(1));
+
+	template <typename T>
+	/// <summary>
+	/// Creates a Tensor containing a linearly spaced sequence of numElements values from start to end (inclusive). Throws std::runtime_error if numElements is negative.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the Tensor. Must support construction/assignment from integer values and arithmetic operations used for interpolation (subtraction, addition, multiplication/division by scalar).</typeparam>
+	/// <param name="start">The starting value of the sequence (value at index 0).</param>
+	/// <param name="end">The ending value of the sequence (value at the last index).</param>
+	/// <param name="numElements">The number of elements to generate. If 0, returns an empty Tensor. If 1, returns a Tensor with a single element equal to start. Must be >= 0.</param>
+	/// <returns>A Tensor of length numElements with values linearly interpolated between start and end (start at index 0, end at index numElements-1).</returns>
+	static Tensor<T> LinSpace(const T& start, const T& end, int64_t numElements);
+
+	/// <summary>
+	/// Formats and writes a textual representation of a Tensor to the given output stream, including its shape, element count, and values. If the tensor has more than 500 elements, only the first and last edgeSize elements are shown with an ellipsis in between.
+	/// </summary>
+	/// <param name="os">The output stream to write the formatted tensor to.</param>
+	/// <param name="tensor">The tensor to print (read-only). Its shape, element count, and values are written to the stream.</param>
+	/// <param name="edgeSize">When the tensor contains more than 500 elements, the number of elements to display from each end; ignored for smaller tensors.</param>
+	/// <returns>A reference to the same output stream (os) after writing the formatted tensor.</returns>
+	template <typename T>
+	std::ostream& PrintTensor(std::ostream& os, const Tensor<T>& tensor, size_t edgeSize);
+
+	/// <summary>
+	/// Friend operator<< that inserts a formatted representation of a Tensor into an output stream using PrintTensor with precision 3.
+	/// </summary>
+	/// <param name="os">Reference to the output stream to write to.</param>
+	/// <param name="tensor">The Tensor to print (const reference).</param>
+	/// <returns>A reference to the same output stream (os) after writing the tensor, allowing chaining of stream operations.</returns>
+	template <typename T>
+	std::ostream& operator<<(std::ostream& os, const Tensor<T>& tensor);
 }
 
 #include "tensor.inl"

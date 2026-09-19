@@ -20,6 +20,18 @@ namespace MLCore::NN {
 	}
 
 	template <typename T>
+	inline void Conv1DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out) {
+		out.push_back(std::ref(m_Kernel));
+		out.push_back(std::ref(m_Bias));
+	}
+
+	template <typename T>
+	inline void Conv1DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const {
+		out.push_back(std::cref(m_Kernel));
+		out.push_back(std::cref(m_Bias));
+	}
+
+	template <typename T>
 	inline void Conv1DLayer<T>::CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) {
 		auto MakeName = [&](const std::string& suffix) {
 			return (name.empty()) ? suffix : name + "." + suffix;
@@ -35,8 +47,8 @@ namespace MLCore::NN {
 			return (name.empty()) ? suffix : name + "." + suffix;
 		};
 
-		out.emplace_back(MakeName("kernel"), std::ref(m_Kernel));
-		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
+		out.emplace_back(MakeName("kernel"), std::cref(m_Kernel));
+		out.emplace_back(MakeName("bias"), std::cref(m_Bias));
 	}
 
 	template <typename T>
@@ -56,25 +68,37 @@ namespace MLCore::NN {
 	inline TensorCore::Tensor<T> Conv2DLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
 		return Operations::Conv2D(input, m_Kernel.Data(), &(m_Bias.Data()), m_StrideH, m_StrideW, m_PaddingH, m_PaddingW, m_DilationH, m_DilationW);
 	}
-	
+
+	template <typename T>
+	inline void Conv2DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out) {
+		out.push_back(std::ref(m_Kernel));
+		out.push_back(std::ref(m_Bias));
+	}
+
+	template <typename T>
+	inline void Conv2DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const {
+		out.push_back(std::cref(m_Kernel));
+		out.push_back(std::cref(m_Bias));
+	}
+
 	template <typename T>
 	inline void Conv2DLayer<T>::CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) {
 		auto MakeName = [&](const std::string& suffix) {
 			return (name.empty()) ? suffix : name + "." + suffix;
-		};
+			};
 
 		out.emplace_back(MakeName("kernel"), std::ref(m_Kernel));
 		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
 	}
-	
+
 	template <typename T>
 	inline void Conv2DLayer<T>::CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const {
 		auto MakeName = [&](const std::string& suffix) {
 			return (name.empty()) ? suffix : name + "." + suffix;
-		};
+			};
 
-		out.emplace_back(MakeName("kernel"), std::ref(m_Kernel));
-		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
+		out.emplace_back(MakeName("kernel"), std::cref(m_Kernel));
+		out.emplace_back(MakeName("bias"), std::cref(m_Bias));
 	}
 
 	template <typename T>
@@ -102,22 +126,34 @@ namespace MLCore::NN {
 	}
 
 	template <typename T>
+	inline void Conv3DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out) {
+		out.push_back(std::ref(m_Kernel));
+		out.push_back(std::ref(m_Bias));
+	}
+
+	template <typename T>
+	inline void Conv3DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const {
+		out.push_back(std::cref(m_Kernel));
+		out.push_back(std::cref(m_Bias));
+	}
+
+	template <typename T>
 	inline void Conv3DLayer<T>::CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) {
 		auto MakeName = [&](const std::string& suffix) {
 			return (name.empty()) ? suffix : name + "." + suffix;
-		};
+			};
 
 		out.emplace_back(MakeName("kernel"), std::ref(m_Kernel));
 		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
 	}
-	
+
 	template <typename T>
 	inline void Conv3DLayer<T>::CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const {
 		auto MakeName = [&](const std::string& suffix) {
 			return (name.empty()) ? suffix : name + "." + suffix;
-		};
+			};
 
-		out.emplace_back(MakeName("kernel"), std::ref(m_Kernel));
-		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
+		out.emplace_back(MakeName("kernel"), std::cref(m_Kernel));
+		out.emplace_back(MakeName("bias"), std::cref(m_Bias));
 	}
 }

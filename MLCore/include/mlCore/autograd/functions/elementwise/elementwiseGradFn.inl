@@ -206,7 +206,7 @@ namespace MLCore::AutoGrad {
 		for (size_t i = 0; i < size; ++i) {
 			T inp = input[i];
 
-			if (inp > m_Min && inp < m_Max) {
+			if (inp >= m_Min && inp <= m_Max) {
 				gradInput[i] = gradOutput[i];
 			}
 			else {

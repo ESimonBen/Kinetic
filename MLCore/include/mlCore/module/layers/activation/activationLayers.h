@@ -21,7 +21,7 @@ namespace MLCore::NN {
 		///	<typeparam name="T">Element type of the tensor (for example float or double).</typeparam>
 		/// <param name="input">Const reference to the input tensor whose elements will be transformed by ReLU. The function does not modify the input and uses input.GetAllocator() to allocate the result.</param>
 		/// <returns>A TensorCore::Tensor<T> containing the element-wise ReLU of the input tensor.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 	};
 
 	/// <summary>
@@ -44,7 +44,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double) used for the tensor's values.</typeparam>
 		/// <param name="input">Const reference to the input tensor whose elements will be transformed; the tensor's allocator is used for the output allocation.</param>
 		/// <returns>A new TensorCore::Tensor<T> containing the element-wise Leaky ReLU output (x >= 0 ? x : m_Alpha * x), allocated with the input's allocator.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 		/// <summary>
 		/// Returns the layer's alpha (negative slope) parameter.
@@ -75,7 +75,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (for example, float or double).</typeparam>
 		/// <param name="input">The input tensor whose elements will be transformed by tanh. Passed as a const reference; the input's allocator is used for any required allocations.</param>
 		/// <returns>A TensorCore::Tensor<T> containing the element-wise tanh of the input tensor, allocated using the input's allocator.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 	};
 
 	/// <summary>
@@ -95,8 +95,60 @@ namespace MLCore::NN {
 		/// </summary>
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double) used for computations.</typeparam>
 		/// <param name="input">The input tensor to which the sigmoid activation is applied. The allocator associated with this tensor is used for allocating the output.</param>
-		/// <returns>A tensor of type TensorCore::Tensor<T> containing the element-wise sigmoid of the input, allocated using the input tensor's allocator.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		/// <returns>A tensor of type TensorCore::Tensor containing the element-wise sigmoid of the input, allocated using the input tensor's allocator.</returns>
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+	};
+
+	/// <summary>
+	/// Layer that applies the softmax function along a specified axis, producing probability values that sum to 1 along that axis.
+	/// </summary>
+	/// <typeparam name="T">Numeric element type of the tensor (e.g., float or double).</typeparam>
+	template <typename T>
+	class  SoftmaxLayer : public Module<T> {
+	public:
+		/// <summary>
+		/// Constructs a SoftmaxLayer configured to compute softmax along a specified axis.
+		/// </summary>
+		/// <typeparam name="T">The element/data type used by the layer (for example, float or double).</typeparam>
+		/// <param name="axis">The axis (dimension index) along which the softmax operation will be applied.</param>
+		SoftmaxLayer(size_t axis);
+
+		/// <summary>
+		/// Applies the softmax activation to an input tensor along the layer's configured axis.
+		/// </summary>
+		/// <typeparam name="T">Element type of the tensor (e.g., float, double) used for computations.</typeparam>
+		/// <param name="input">Input tensor to which softmax will be applied. The tensor shape should match the layer's expected dimensions; softmax is computed along the layer's m_Axis.</param>
+		/// <returns>A tensor of the same shape as input where values have been transformed by the softmax function along m_Axis (normalized probabilities along that axis).</returns>
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+
+	private:
+		size_t m_Axis; /// Axis to apply softmax accros
+	};
+
+	/// <summary>
+	/// Layer that computes the log-softmax of an input tensor along a specified axis.
+	/// </summary>
+	/// <typeparam name="T">Element type of the tensors (e.g., float or double).</typeparam>
+	template <typename T>
+	class LogSoftmaxLayer : public Module<T> {
+	public:
+		/// <summary>
+		/// Constructs a LogSoftmaxLayer and initializes the axis over which to compute the log-softmax.
+		/// </summary>
+		/// <typeparam name="T">The numeric type used by the layer for computations (e.g., float, double) or the tensor element type.</typeparam>
+		/// <param name="axis">Index of the axis (dimension) over which the log-softmax will be computed; stored in the layer as m_Axis.</param>
+		LogSoftmaxLayer(size_t axis);
+
+		/// <summary>
+		/// Computes the log-softmax of the input tensor along the layer's configured axis.
+		/// </summary>
+		/// <typeparam name="T">Element type of the tensor (e.g., float, double).</typeparam>
+		/// <param name="input">Input tensor whose log-softmax will be computed.</param>
+		/// <returns>A tensor of the same shape as the input containing the log-softmax values computed along the layer's axis.</returns>
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+
+	private:
+		size_t m_Axis; /// Axis to apply log-softmax accros
 	};
 }
 #include "activationLayers.inl"

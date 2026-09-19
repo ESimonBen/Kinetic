@@ -77,8 +77,17 @@ namespace MLCore::Utils{
 		/// <returns>A const reference to the internal std::vector<size_t> that holds the dimension sizes. The reference remains valid as long as the Shape object exists and its internal vector is not modified.</returns>
 		const std::vector<size_t>& Dims() const;
 
+		/// <summary>
+		/// Prints the shape to the standard output by invoking PrintShape(std::cout, *this).
+		/// </summary>
 		void Print() const;
 
+		/// <summary>
+		/// Writes the shape's dimensions to the provided output stream in the format "Shape: {dim1} {dim2} ...\n".
+		/// </summary>
+		/// <param name="os">Output stream to which the function writes the shape information; returned for chaining.</param>
+		/// <param name="shape">Const reference to a Shape whose m_Dims will be printed. Each dimension is written followed by a space.</param>
+		/// <returns>Reference to the same output stream (os) after writing the shape information.</returns>
 		friend std::ostream& PrintShape(std::ostream& os, const Shape& shape);
 
 		/// <summary>

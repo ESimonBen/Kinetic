@@ -22,7 +22,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode to apply to the per-sample MSE: Reduction::None returns the per-sample MSE tensor, Reduction::Mean returns the mean over all per-sample MSE values, and Reduction::Sum returns the sum of all per-sample MSE values.</param>
 	/// <returns>A Tensor containing the MSE. If config is Reduction::None, returns the per-sample MSE along the specified axis; if Reduction::Mean or Reduction::Sum, returns the corresponding scalar or reduced tensor containing the aggregated result.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MeanSquaredError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config);
+	TensorCore::Tensor<T> MeanSquaredError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the mean absolute error (MAE) between predictions and targets along a specified axis, with a configurable reduction (None, Mean, or Sum). Throws on shape mismatch, invalid axis, or unsupported reduction.
@@ -34,7 +34,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode specifying the final aggregation: Reduction::None returns per-sample MAE, Reduction::Mean returns the mean of those values, Reduction::Sum returns their sum.</param>
 	/// <returns>A Tensor containing the result: if config is Reduction::None, a tensor of per-sample MAE values (reduced along the given axis); if config is Reduction::Mean or Reduction::Sum, a scalar tensor holding the mean or sum of the per-sample MAEs respectively. Throws std::runtime_error on shape mismatch or invalid reduction, and std::out_of_range if axis is out of bounds.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MeanAbsoluteError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config);
+	TensorCore::Tensor<T> MeanAbsoluteError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the binary cross-entropy loss between prediction and target tensors. Predictions are clamped to avoid log(0) and the loss is reduced according to the specified Reduction mode.
@@ -46,7 +46,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode indicating how to aggregate per-sample losses: None returns per-sample losses, Mean returns the mean over all samples, Sum returns the sum.</param>
 	/// <returns>A Tensor containing the loss. If config is Reduction::None, returns the per-sample loss tensor (reduced along the given axis). If config is Reduction::Mean or Reduction::Sum, returns a tensor containing the scalar mean or sum of the per-sample losses, respectively. The function throws on shape mismatch, invalid axis, or invalid reduction option.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> BinaryCrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config);
+	TensorCore::Tensor<T> BinaryCrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the binary cross-entropy loss from logits and targets using a numerically stable formulation. Returns per-sample losses along the given axis or an aggregated scalar depending on the specified reduction. Throws std::runtime_error on shape mismatch or invalid reduction and std::out_of_range if the axis is out of bounds.
@@ -58,7 +58,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode (Reduction::None to return per-sample tensor, Reduction::Mean to return the mean loss, or Reduction::Sum to return the summed loss).</param>
 	/// <returns>A Tensor containing per-sample losses if Reduction::None, or a scalar tensor with the aggregated loss for Reduction::Mean or Reduction::Sum.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> BinaryCrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config);
+	TensorCore::Tensor<T> BinaryCrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the cross-entropy loss between predicted probabilities and target values along a specified axis, with optional averaging over classes and configurable reduction.
@@ -71,7 +71,7 @@ namespace MLCore::Operations {
 	/// <param name="avgOverClasses">If true, average the loss across the class axis for each sample; if false, sum the loss across the class axis for each sample. Default is false.</param>
 	/// <returns>A TensorCore::Tensor containing the cross-entropy loss. If config is Reduction::None, returns the per-sample loss tensor; if Reduction::Mean, returns a tensor containing the mean loss; if Reduction::Sum, returns a tensor containing the sum of losses.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> CrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config, bool avgOverClasses = false);
+	TensorCore::Tensor<T> CrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean, bool avgOverClasses = false);
 
 	/// <summary>
 	/// Computes the cross-entropy loss between logits and target distributions. The function applies a log-softmax to logits, multiplies by targets, negates the result, and then reduces across the specified axis either by sum or mean per sample. A final reduction (None, Mean, or Sum) is applied according to config.
@@ -84,7 +84,7 @@ namespace MLCore::Operations {
 	/// <param name="avgOverClasses">If true, average the negative log-likelihood over the classes axis for each sample; if false, sum over the classes axis. Defaults to false.</param>
 	/// <returns>A Tensor with the computed loss. If config == Reduction::None, returns a tensor of per-sample losses (reduced over the class axis). If config == Reduction::Mean or Reduction::Sum, returns a scalar tensor containing the mean or sum of per-sample losses, respectively.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> CrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config, bool avgOverClasses = false);
+	TensorCore::Tensor<T> CrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, size_t axis, Reduction config = Reduction::Mean, bool avgOverClasses = false);
 
 	/// <summary>
 	/// Computes the mean squared error (MSE) between predictions and targets along the specified axis and returns either per-sample MSE or a reduced result according to the provided reduction mode. (Assuming axis = last axis here)
@@ -95,7 +95,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode to apply to the per-sample MSE: Reduction::None returns the per-sample MSE tensor, Reduction::Mean returns the mean over all per-sample MSE values, and Reduction::Sum returns the sum of all per-sample MSE values.</param>
 	/// <returns>A Tensor containing the MSE. If config is Reduction::None, returns the per-sample MSE along the specified axis; if Reduction::Mean or Reduction::Sum, returns the corresponding scalar or reduced tensor containing the aggregated result.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MeanSquaredError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config);
+	TensorCore::Tensor<T> MeanSquaredError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the mean absolute error (MAE) between predictions and targets along a specified axis, with a configurable reduction (None, Mean, or Sum). Throws on shape mismatch, invalid axis, or unsupported reduction. (Assuming axis = last axis here)
@@ -106,7 +106,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode specifying the final aggregation: Reduction::None returns per-sample MAE, Reduction::Mean returns the mean of those values, Reduction::Sum returns their sum.</param>
 	/// <returns>A Tensor containing the result: if config is Reduction::None, a tensor of per-sample MAE values (reduced along the given axis); if config is Reduction::Mean or Reduction::Sum, a scalar tensor holding the mean or sum of the per-sample MAEs respectively. Throws std::runtime_error on shape mismatch or invalid reduction, and std::out_of_range if axis is out of bounds.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MeanAbsoluteError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config);
+	TensorCore::Tensor<T> MeanAbsoluteError(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the binary cross-entropy loss between prediction and target tensors. Predictions are clamped to avoid log(0) and the loss is reduced according to the specified Reduction mode. (Assuming axis = last axis here)
@@ -117,7 +117,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode indicating how to aggregate per-sample losses: None returns per-sample losses, Mean returns the mean over all samples, Sum returns the sum.</param>
 	/// <returns>A Tensor containing the loss. If config is Reduction::None, returns the per-sample loss tensor (reduced along the given axis). If config is Reduction::Mean or Reduction::Sum, returns a tensor containing the scalar mean or sum of the per-sample losses, respectively. The function throws on shape mismatch, invalid axis, or invalid reduction option.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> BinaryCrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config);
+	TensorCore::Tensor<T> BinaryCrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the binary cross-entropy loss from logits and targets using a numerically stable formulation. Returns per-sample losses along the given axis or an aggregated scalar depending on the specified reduction. Throws std::runtime_error on shape mismatch or invalid reduction and std::out_of_range if the axis is out of bounds. (Assuming axis = last axis here)
@@ -128,7 +128,7 @@ namespace MLCore::Operations {
 	/// <param name="config">Reduction mode (Reduction::None to return per-sample tensor, Reduction::Mean to return the mean loss, or Reduction::Sum to return the summed loss).</param>
 	/// <returns>A Tensor containing per-sample losses if Reduction::None, or a scalar tensor with the aggregated loss for Reduction::Mean or Reduction::Sum.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> BinaryCrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, Reduction config);
+	TensorCore::Tensor<T> BinaryCrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean);
 
 	/// <summary>
 	/// Computes the cross-entropy loss between prediction and target tensors along a specified axis and applies an optional reduction. This assumes that the result of Softmax is being passed in. (Softmax returns the probabilities of each element of the prediction). (Assuming axis = last axis here)
@@ -140,7 +140,7 @@ namespace MLCore::Operations {
 	/// <param name="avgOverClasses">If true, average the negative log-likelihood over the classes axis for each sample; if false, sum over the classes axis. Defaults to false.</param>
 	/// <returns>A TensorCore::Tensor containing the cross-entropy loss. If config is Reduction::None the tensor contains per-sample losses (reduced over the specified axis). If config is Reduction::Mean or Reduction::Sum the function returns a scalar tensor with the mean or sum of the per-sample losses, respectively. The function may throw runtime_error for shape mismatch or invalid reduction and out_of_range if axis is out of bounds.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> CrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config, bool avgOverClasses = false);
+	TensorCore::Tensor<T> CrossEntropy(const TensorCore::Tensor<T>& predictions, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean, bool avgOverClasses = false);
 
 	/// <summary>
 	/// Computes the cross-entropy loss between logits and target distributions using a numerically stable log-softmax along the specified axis. The function returns per-sample losses or an aggregated scalar depending on the Reduction mode. It throws std::runtime_error for shape mismatches or invalid reduction options and std::out_of_range if the axis is out of bounds. Intermediate allocations use the provided allocator. (Assuming axis = last axis here)
@@ -152,7 +152,7 @@ namespace MLCore::Operations {
 	/// <param name="avgOverClasses">If true, average the negative log-likelihood over the classes axis for each sample; if false, sum over the classes axis. Defaults to false.</param>
 	/// <returns>A Tensor containing the computed cross-entropy loss. For Reduction::None this is a tensor of per-sample losses (with the class axis reduced); for Reduction::Mean or Reduction::Sum this is a scalar tensor containing the mean or sum of the per-sample losses, respectively.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> CrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, Reduction config, bool avgOverClasses = false);
+	TensorCore::Tensor<T> CrossEntropyWithLogits(const TensorCore::Tensor<T>& logits, const TensorCore::Tensor<T>& targets, Reduction config = Reduction::Mean, bool avgOverClasses = false);
 
 	/// Planning to add other loss functions (Mean Bias Error, Huber/Smooth Mean Absolute Error, etc.)
 }

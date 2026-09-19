@@ -24,7 +24,7 @@ namespace MLCore::TensorCore {
 	
 	template <typename T>
 	inline Tensor<T>::Tensor(const Utils::Shape& shape) {
-		Memory::ArenaAllocator& allocator = Runtime::MLContext::GetContext().GetAllocator();
+		Memory::ArenaAllocator& allocator = Runtime::MLContext::GetAllocator();
 		auto storage = Memory::MakeStorage<T>(allocator, shape.NumElements());
 
 		m_Impl = std::make_shared<Impl>(shape, Utils::ComputeContiguousStrides(shape), std::move(storage), &allocator);
@@ -46,89 +46,6 @@ namespace MLCore::TensorCore {
 		if (!m_Impl) {
 			throw std::invalid_argument("ERROR: Tensor implementation cannot be null");
 		}
-	}
-	
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Zeros(const Utils::Shape& shape) {
-		Tensor<T> result{ shape };
-		result.Fill(static_cast<T>(0));
-		return result;
-	}
-	
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Zeros(std::initializer_list<size_t> dims) {
-		return Tensor<T>::Zeros(Utils::Shape{dims});
-	}
-
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Ones(const Utils::Shape& shape) {
-		Tensor<T> result{ shape };
-		result.Fill(static_cast<T>(1));
-		return result;
-	}
-
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Ones(std::initializer_list<size_t> dims) {
-		return Tensor<T>::Ones(Utils::Shape{ dims });
-	}
-
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Custom(const Utils::Shape& shape, const T& value) {
-		Tensor<T> result{ shape };
-		result.Fill(value);
-		return result;
-	}
-	
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Custom(std::initializer_list<size_t> dims, const T& value) {
-		return Tensor<T>::Custom(Utils::Shape{ dims }, value);
-	}
-	
-	template <typename T>
-	inline Tensor<T> Tensor<T>::Range(const T& start, const T& end, T stepSize) {
-		if (stepSize == static_cast<T>(0)) {
-			throw std::runtime_error("ERROR: Step size cannot be 0");
-		}
-
-		if (start == end || (start < end && stepSize < 0) || (start > end && stepSize > 0)) {
-			Tensor<T> empty{ Utils::Shape() };
-			return empty;
-		}
-
-		T size = (start < end) ? ((end - start) + stepSize - 1) / stepSize : ((end - start) + stepSize + 1) / stepSize;
-
-		Tensor<T> result{ {static_cast<size_t>(size)} };
-		result.FillRange(start, stepSize);
-
-		return result;
-	}
-	
-	template <typename T>
-	inline Tensor<T> Tensor<T>::LinSpace(const T& start, const T& end, int64_t numElements) {
-		if (numElements < 0) {
-			throw std::runtime_error("ERROR: Cannot have negative number of elements");
-		}
-
-		if (numElements == 0) {
-			Tensor<T> empty{ Utils::Shape() };
-			return empty;
-		}
-
-		if (numElements == 1) {
-			Tensor<T> one{ {1} };
-			one[0] = start;
-			return one;
-		}
-
-		Tensor<T> result{ {static_cast<size_t>(numElements)} };
-
-		for (int64_t i = 0; i < numElements; ++i) {
-			T weight = static_cast<T>(i) / (numElements - 1);
-			result[i] = start + weight * (end - start);
-		}
-
-		result[numElements - 1] = end;
-		return result;
 	}
 
 	template <typename T>
@@ -288,55 +205,100 @@ namespace MLCore::TensorCore {
 	}
 	
 	template <typename T>
-	inline T& Tensor<T>::operator[](size_t i) {
-		if (i >= NumElements()) {
+	inline T& Tensor<T>::operator[](int64_t i) {
+		if (i >= static_cast<int64_t>(NumElements()) || i <= (-1 * static_cast<int64_t>(NumElements()))) {
 			throw std::out_of_range("ERROR: Tensor linear index out of bounds");
 		}
 
-		if (IsContiguous()) {
-			return Data()[i];
+		if (i < 0) {
+			i += static_cast<int64_t>(NumElements());
 		}
 
-		auto indices = UnflattenIndex(i);
+		if (IsContiguous()) {
+			return Data()[static_cast<size_t>(i)];
+		}
 
-		return (*this)(indices);
+		auto indices = UnflattenIndex(static_cast<size_t>(i));
+		std::vector<int64_t> convertedIndices{ indices.begin(), indices.end() };
+
+		return (*this)(convertedIndices);
 	}
 	
 	template <typename T>
-	inline const T& Tensor<T>::operator[](size_t i) const {
-		if (i >= NumElements()) {
+	inline const T& Tensor<T>::operator[](int64_t i) const {
+		if (i >= static_cast<int64_t>(NumElements()) || i <= (-1 * static_cast<int64_t>(NumElements()))) {
 			throw std::out_of_range("ERROR: Tensor linear index out of bounds");
 		}
 
-		if (IsContiguous()) {
-			return Data()[i];
+		if (i < 0) {
+			i += static_cast<int64_t>(NumElements());
 		}
 
-		auto indices = UnflattenIndex(i);
+		if (IsContiguous()) {
+			return Data()[static_cast<size_t>(i)];
+		}
 
-		return (*this)(indices);
+		auto indices = UnflattenIndex(static_cast<size_t>(i));
+		std::vector<int64_t> convertedIndices{ indices.begin(), indices.end() };
+
+		return (*this)(convertedIndices);
 	}
 	
 	template <typename T>
-	inline T& Tensor<T>::operator()(const std::vector<size_t>& indices) {
-		size_t offset = ComputeOffset(indices);
+	inline T& Tensor<T>::operator()(const std::vector<int64_t>& indices) {
+		if (indices.size() != Rank()) {
+			throw std::runtime_error("ERROR: Tensor indexing dimension mismatch");
+		}
+
+		std::vector<size_t> dims = Dims();
+
+		size_t size = Rank();
+		std::vector<size_t> finalIndices;
+		finalIndices.reserve(size);
+
+		for (size_t i = 0; i < size; ++i) {
+			if (indices[i] < 0) {
+				int64_t dim = static_cast<int64_t>(dims[i]) + indices[i];
+				finalIndices.push_back(static_cast<size_t>(dim));
+				continue;
+			}
+
+			finalIndices.push_back(static_cast<size_t>(indices[i]));
+		}
+
+		size_t offset = ComputeOffset(finalIndices);
 		return m_Impl->storage.Data()[offset];
 	}
 	
 	template <typename T>
-	inline const T& Tensor<T>::operator()(const std::vector<size_t>& indices) const {
-		size_t offset = ComputeOffset(indices);
+	inline const T& Tensor<T>::operator()(const std::vector<int64_t>& indices) const {
+		if (indices.size() != Rank()) {
+			throw std::runtime_error("ERROR: Tensor indexing dimension mismatch");
+		}
+
+		std::vector<size_t> dims = Dims();
+
+		size_t size = Rank();
+		std::vector<size_t> finalIndices;
+		finalIndices.reserve(size);
+
+		for (size_t i = 0; i < size; ++i) {
+			if (indices[i] < 0) {
+				finalIndices.push_back(dims[i] + indices[i]);
+				continue;
+			}
+
+			finalIndices.push_back(indices[i]);
+		}
+
+		size_t offset = ComputeOffset(finalIndices);
 		return m_Impl->storage.Data()[offset];
 	}
 
 	template <typename T>
 	template <typename... Indices, typename>
 	inline T& Tensor<T>::operator()(Indices... indices) {
-		if (sizeof...(indices) != Rank()) {
-			throw std::runtime_error("ERROR: Tensor indexing dimension mismatch");
-		}
-
-		std::vector<size_t> idx{ static_cast<size_t>(indices)... };
+		std::vector<int64_t> idx{ static_cast<int64_t>(indices)... };
 
 		return (*this)(idx);
 	}
@@ -344,11 +306,7 @@ namespace MLCore::TensorCore {
 	template <typename T>
 	template <typename... Indices, typename>
 	inline const T& Tensor<T>::operator()(Indices... indices) const {
-		if (sizeof...(indices) != Rank()) {
-			throw std::runtime_error("ERROR: Tensor indexing dimension mismatch");
-		}
-
-		std::vector<size_t> idx{ static_cast<size_t>(indices)... };
+		std::vector<int64_t> idx{ static_cast<int64_t>(indices)... };
 
 		return (*this)(idx);
 	}
@@ -496,7 +454,7 @@ namespace MLCore::TensorCore {
 			m_Impl->storage,
 			m_Impl->allocator,
 			m_Impl->offset + start * m_Impl->strides[0],
-			false,
+			m_Impl->requiresGrad,
 			nullptr,
 			nullptr
 		);
@@ -555,6 +513,7 @@ namespace MLCore::TensorCore {
 
 		/// Copy data into output tensor
 		Tensor<T> result{ outDims, *resultAllocator };
+		result.SetRequiresGrad(true);
 		size_t writeOffset = 0;
 
 		for (const Tensor<T>& tensor : tensors) {
@@ -634,5 +593,150 @@ namespace MLCore::TensorCore {
 		}
 
 		return indices;
+	}
+
+	template <typename T>
+	inline Tensor<T> Zeros(const Utils::Shape& shape) {
+		Tensor<T> result{ shape };
+		result.Fill(static_cast<T>(0));
+		return result;
+	}
+
+	template <typename T>
+	inline Tensor<T> Zeros(std::initializer_list<size_t> dims) {
+		return Zeros<T>(Utils::Shape{ dims });
+	}
+
+	template <typename T>
+	inline Tensor<T> Ones(const Utils::Shape& shape) {
+		Tensor<T> result{ shape };
+		result.Fill(static_cast<T>(1));
+		return result;
+	}
+
+	template <typename T>
+	inline Tensor<T> Ones(std::initializer_list<size_t> dims) {
+		return Ones<T>(Utils::Shape{ dims });
+	}
+
+	template <typename T>
+	inline Tensor<T> Custom(const Utils::Shape& shape, const T& value) {
+		Tensor<T> result{ shape };
+		result.Fill(value);
+		return result;
+	}
+
+	template <typename T>
+	inline Tensor<T> Custom(std::initializer_list<size_t> dims, const T& value) {
+		return Custom(Utils::Shape{ dims }, value);
+	}
+
+	template <typename T>
+	inline Tensor<T> Range(const T& start, const T& end, T stepSize) {
+		if (stepSize == static_cast<T>(0)) {
+			throw std::runtime_error("ERROR: Step size cannot be 0");
+		}
+
+		if (start == end || (start < end && stepSize < 0) || (start > end && stepSize > 0)) {
+			Tensor<T> empty{ Utils::Shape() };
+			return empty;
+		}
+
+		T size = (start < end) ? ((end - start) + stepSize - 1) / stepSize : ((end - start) + stepSize + 1) / stepSize;
+
+		Tensor<T> result{ {static_cast<size_t>(size)} };
+		result.FillRange(start, stepSize);
+
+		return result;
+	}
+
+	template <typename T>
+	inline Tensor<T> LinSpace(const T& start, const T& end, int64_t numElements) {
+		if (numElements < 0) {
+			throw std::runtime_error("ERROR: Cannot have negative number of elements");
+		}
+
+		if (numElements == 0) {
+			Tensor<T> empty{ Utils::Shape() };
+			return empty;
+		}
+
+		if (numElements == 1) {
+			Tensor<T> one{ {1} };
+			one[0] = start;
+			return one;
+		}
+
+		Tensor<T> result{ {static_cast<size_t>(numElements)} };
+
+		for (int64_t i = 0; i < numElements; ++i) {
+			T weight = static_cast<T>(i) / (numElements - 1);
+			result[i] = start + weight * (end - start);
+		}
+
+		result[numElements - 1] = end;
+		return result;
+	}
+
+	template <typename T>
+	inline void Tensor<T>::Print() const {
+		PrintTensor(std::cout, (*this), 3);
+	}
+
+	template <typename T>
+	inline std::ostream& PrintTensor(std::ostream& os, const Tensor<T>& tensor, size_t edgeSize) {
+		size_t size = tensor.NumElements();
+
+		os << tensor.GetShape();
+		os << "Number of Elements: " << size << "\n";
+		os << "Values: ";
+
+		if (size <= 500) {
+			os << "\n{";
+
+			for (size_t i = 0; i < size; ++i) {
+				os << tensor[i];
+
+				if (i == size - 1) {
+					continue;
+				}
+
+				os << " ";
+			}
+
+			os << "}\n";
+
+			return os;
+		}
+
+		size_t start = 0;
+		size_t end = size - 1;
+
+		os << "{";
+
+		for (size_t i = 0; i < edgeSize; ++i) {
+			os << tensor[i] << " ";
+		}
+
+		os << ". . . ";
+
+		for (size_t i = size - 1; i > (size - 1) - edgeSize; --i) {
+			os << tensor[i];
+
+			if (i == (size - edgeSize)) {
+				continue;
+			}
+
+			os << " ";
+		}
+
+		os << "}\n";
+
+		return os;
+	}
+
+	template <typename T>
+	inline std::ostream& operator<<(std::ostream& os, const Tensor<T>& tensor) {
+		return PrintTensor(os, tensor, 3);
 	}
 }

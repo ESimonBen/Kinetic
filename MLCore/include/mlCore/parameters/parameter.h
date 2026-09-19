@@ -100,7 +100,7 @@ namespace MLCore::NN {
 		static TensorCore::Tensor<T> ImportToSharedArena(const TensorCore::Tensor<T>& source) {
 			Memory::ArenaAllocator& sharedAllocator = Runtime::MLContext::GetSharedAllocator();
 			
-			if (&source.GetAllocator() == & sharedAllocator) {
+			if (&source.GetAllocator() == &sharedAllocator) {
 				return source;
 			}
 

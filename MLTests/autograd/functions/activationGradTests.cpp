@@ -157,14 +157,67 @@ TEST_SUITE("Activation Function Gradient Tests") {
 		}
 	}
 
-	TEST_CASE("Softmax Gradient") {
-		SUBCASE("Softmax Gradient Operation") {
+	TEST_CASE("SoftmaxAll Gradient") {
+		SUBCASE("SoftmaxAll Gradient Operation") {
 			Tensor<float> A({ 2, 3 });
 			A[0] = A[1] = A[2] = 3;
 			A[3] = A[4] = A[5] = 4;
 			A.SetRequiresGrad(true);
 
-			auto B = Softmax(A);
+			auto B = SoftmaxAll(A);
+			CHECK(B.GetShape() == Shape(2, 3));
+			CHECK(B.RequiresGrad());
+
+			auto loss = SumAll(B);
+			loss.Backward();
+
+			auto gradA = A.Grad();
+
+			CHECK(gradA.GetShape() == Shape(2, 3));
+
+			for (auto& val : gradA) {
+				CHECK(val == 0.0f);
+			}
+		}
+
+		SUBCASE("Empty tensor SoftmaxAll throws") {
+			Tensor<float> A(Shape{});
+			A.SetRequiresGrad(true);
+
+			CHECK_THROWS_AS(SoftmaxAll(A), std::runtime_error);
+		}
+	}
+
+	TEST_CASE("Softmax Gradient") {
+		SUBCASE("Softmax Gradient Operation (axis 0)") {
+			Tensor<float> A({ 2, 3 });
+			A[0] = A[1] = A[2] = 3;
+			A[3] = A[4] = A[5] = 4;
+			A.SetRequiresGrad(true);
+
+			auto B = Softmax(A, 0);
+			CHECK(B.GetShape() == Shape(2, 3));
+			CHECK(B.RequiresGrad());
+
+			auto loss = SumAll(B);
+			loss.Backward();
+
+			auto gradA = A.Grad();
+
+			CHECK(gradA.GetShape() == Shape(2, 3));
+
+			for (auto& val : gradA) {
+				CHECK(val == 0.0f);
+			}
+		}
+
+		SUBCASE("Softmax Gradient Operation (axis 1)") {
+			Tensor<float> A({ 2, 3 });
+			A[0] = A[1] = A[2] = 3;
+			A[3] = A[4] = A[5] = 4;
+			A.SetRequiresGrad(true);
+
+			auto B = Softmax(A, 1);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -184,71 +237,18 @@ TEST_SUITE("Activation Function Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(Softmax(A), std::runtime_error);
+			CHECK_THROWS_AS(Softmax(A, 0), std::out_of_range);
 		}
 	}
 
-	TEST_CASE("AxisSoftmax Gradient") {
-		SUBCASE("AxisSoftmax Gradient Operation (axis 0)") {
+	TEST_CASE("LogSoftmax Gradient") {
+		SUBCASE("LogSoftmax Gradient Operation (axis 0)") {
 			Tensor<float> A({ 2, 3 });
 			A[0] = A[1] = A[2] = 3;
 			A[3] = A[4] = A[5] = 4;
 			A.SetRequiresGrad(true);
 
-			auto B = AxisSoftmax(A, 0);
-			CHECK(B.GetShape() == Shape(2, 3));
-			CHECK(B.RequiresGrad());
-
-			auto loss = SumAll(B);
-			loss.Backward();
-
-			auto gradA = A.Grad();
-
-			CHECK(gradA.GetShape() == Shape(2, 3));
-
-			for (auto& val : gradA) {
-				CHECK(val == 0.0f);
-			}
-		}
-
-		SUBCASE("AxisSoftmax Gradient Operation (axis 1)") {
-			Tensor<float> A({ 2, 3 });
-			A[0] = A[1] = A[2] = 3;
-			A[3] = A[4] = A[5] = 4;
-			A.SetRequiresGrad(true);
-
-			auto B = AxisSoftmax(A, 1);
-			CHECK(B.GetShape() == Shape(2, 3));
-			CHECK(B.RequiresGrad());
-
-			auto loss = SumAll(B);
-			loss.Backward();
-
-			auto gradA = A.Grad();
-
-			CHECK(gradA.GetShape() == Shape(2, 3));
-
-			for (auto& val : gradA) {
-				CHECK(val == 0.0f);
-			}
-		}
-
-		SUBCASE("Empty tensor AxisSoftmax throws") {
-			Tensor<float> A(Shape{});
-			A.SetRequiresGrad(true);
-
-			CHECK_THROWS_AS(AxisSoftmax(A, 0), std::out_of_range);
-		}
-	}
-
-	TEST_CASE("AxisLogSoftmax Gradient") {
-		SUBCASE("AxisLogSoftmax Gradient Operation (axis 0)") {
-			Tensor<float> A({ 2, 3 });
-			A[0] = A[1] = A[2] = 3;
-			A[3] = A[4] = A[5] = 4;
-			A.SetRequiresGrad(true);
-
-			auto B = AxisLogSoftmax(A, 0);
+			auto B = LogSoftmax(A, 0);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -270,13 +270,13 @@ TEST_SUITE("Activation Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("AxisLogSoftmax Gradient Operation (axis 1)") {
+		SUBCASE("LogSoftmax Gradient Operation (axis 1)") {
 			Tensor<float> A({ 2, 3 });
 			A[0] = A[1] = A[2] = 3;
 			A[3] = A[4] = A[5] = 4;
 			A.SetRequiresGrad(true);
 
-			auto B = AxisLogSoftmax(A, 1);
+			auto B = LogSoftmax(A, 1);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -296,7 +296,7 @@ TEST_SUITE("Activation Function Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(AxisLogSoftmax(A, 0), std::out_of_range);
+			CHECK_THROWS_AS(LogSoftmax(A, 0), std::out_of_range);
 		}
 	}
 }

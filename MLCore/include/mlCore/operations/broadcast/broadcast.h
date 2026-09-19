@@ -95,6 +95,9 @@ namespace MLCore::Operations {
 	template <typename T>
 	TensorCore::Tensor<T> Reshape(const TensorCore::Tensor<T>& A, const Utils::Shape& newShape);
 
+	template <typename T>
+	TensorCore::Tensor<T> Reshape(const TensorCore::Tensor<T>& A, std::initializer_list<size_t> dims);
+
 	/// <summary>
 	/// Flattens a tensor into a 2D tensor by preserving the first (batch) dimension and collapsing all other dimensions into a single second dimension. For a rank-1 input, returns a tensor with shape [1, N].
 	/// </summary>
@@ -114,6 +117,9 @@ namespace MLCore::Operations {
 	/// <returns>A TensorCore::Tensor with the same total number of elements as A but with the specified dimension expanded into the provided innerShape. Throws std::out_of_range if dim >= A.Rank(), and std::runtime_error if A.Dims()[dim] does not equal innerShape.NumElements().</returns>
 	template <typename T>
 	TensorCore::Tensor<T> Unflatten(const TensorCore::Tensor<T>& A, size_t dim, const Utils::Shape& innerShape);
+
+	template <typename T>
+	TensorCore::Tensor<T> Unflatten(const TensorCore::Tensor<T>& A, size_t dim, std::initializer_list<size_t> dims);
 }
 
 #include "broadcast.inl"

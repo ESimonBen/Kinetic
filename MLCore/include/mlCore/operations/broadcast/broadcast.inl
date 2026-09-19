@@ -276,6 +276,11 @@ namespace MLCore::Operations {
 
 		return result;
 	}
+
+	template <typename T>
+	inline TensorCore::Tensor<T> Reshape(const TensorCore::Tensor<T>& A, std::initializer_list<size_t> dims) {
+		return Reshape(A, Utils::Shape{ dims });
+	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> Flatten(const TensorCore::Tensor<T>& A) {
@@ -322,5 +327,10 @@ namespace MLCore::Operations {
 		}
 
 		return Reshape(A, Utils::Shape{ finalDims });
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<T> Unflatten(const TensorCore::Tensor<T>& A, size_t dim, std::initializer_list<size_t> dims) {
+		return Unflatten(A, dim, Utils::Shape{ dims });
 	}
 }

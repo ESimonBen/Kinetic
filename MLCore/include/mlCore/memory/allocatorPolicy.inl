@@ -7,7 +7,7 @@ namespace MLCore::Memory {
 			ArenaAllocator& sharedAllocator = Runtime::MLContext::GetSharedAllocator();
 			ArenaAllocator* resolved = nullptr;
 
-			for (auto it = begin; it < end; ++it) {
+			for (auto it = begin; it != end; ++it) {
 				ArenaAllocator* a = *it;
 
 				if (!a || a == &sharedAllocator) {

@@ -90,7 +90,7 @@ namespace MLCore::Memory {
 		#endif
 
 	private:
-		char* m_Arena; /// Pointer to a memory arena buffer.
+		void* m_Arena; /// Pointer to a memory arena buffer.
 		size_t m_ArenaCapacity; /// Holds the total capacity of the memory arena, in bytes.
 		size_t m_Offset; /// A size_t variable that stores an offset value.
 

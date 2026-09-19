@@ -72,11 +72,11 @@ namespace MLCore::Utils {
 	inline const std::vector<size_t>& Shape::Dims() const {
 		return m_Dims;
 	}
-
+	
 	inline void Shape::Print() const {
 		PrintShape(std::cout, (*this));
 	}
-
+	
 	inline std::ostream& PrintShape(std::ostream& os, const Shape& shape) {
 		os << "Shape: ";
 

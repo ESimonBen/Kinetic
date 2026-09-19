@@ -25,11 +25,9 @@ TEST_SUITE("Trainer Tests") {
 
 		SGD opt{ parameters, 0.1f };
 
-		Trainer<float> trainer{ model, opt,
-			[&](const auto& pred, const auto& target) {
-				return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-			}
-		};
+		BCELogitsLayer<float> lossLayer;
+
+		Trainer<float> trainer{ model, opt, lossLayer };
 
 		CHECK(&trainer.GetOptimizer() == &opt);
 		CHECK_FALSE(trainer.HasScheduler());
@@ -46,11 +44,9 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
+
+			Trainer<float> trainer{ model, opt, lossLayer };
 
 			StepLR scheduler{ opt, 2, 0.5f };
 
@@ -70,18 +66,16 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
+
+			Trainer<float> trainer{ model, opt, lossLayer };
 
 			StepLR scheduler{ opt, 3, 0.5f };
 
 			trainer.SetScheduler(scheduler, SchedulerStepMode::Epoch);
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			trainer.Fit(inputs, targets, 3, 3);
 
@@ -104,18 +98,16 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
+
+			Trainer<float> trainer{ model, opt, lossLayer };
 
 			StepLR scheduler{ opt, 3, 0.5f };
 
 			trainer.SetScheduler(scheduler, SchedulerStepMode::Batch);
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			trainer.Fit(inputs, targets, 3, 3);
 
@@ -140,14 +132,12 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			Trainer<float> trainer{ model, opt, lossLayer };
+
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			auto metricCalled = false;
 
@@ -185,14 +175,12 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			Trainer<float> trainer{ model, opt, lossLayer };
+
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			int metricCalls = 0;
 
@@ -230,14 +218,12 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			Trainer<float> trainer{ model, opt, lossLayer };
+
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			int metricCallsA = 0;
 			int metricCallsB = 0;
@@ -285,14 +271,12 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			Trainer<float> trainer{ model, opt,
-				[&](const auto& pred, const auto& target) {
-					return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-				}
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
+			Trainer<float> trainer{ model, opt, lossLayer };
+
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 3.0f);
 
 			auto state = trainer.GetState();
 
@@ -311,16 +295,14 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			auto lossFn = [&](const auto& pred, const auto& target) {
-				return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			Trainer<float> trainer{ model, opt, lossFn};
+			Trainer<float> trainer{ model, opt, lossLayer };
 
-			auto trainInputs = Tensor<float>::Ones({ 3, 2 });
-			auto trainTargets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
-			auto valInputs = Tensor<float>::Zeros({ 3, 2 });
-			auto valTargets = Tensor<float>::Custom({ 3, 1 }, 2.0f);
+			auto trainInputs = Ones<float>({ 3, 2 });
+			auto trainTargets = Custom({ 3, 1 }, 3.0f);
+			auto valInputs = Zeros<float>({ 3, 2 });
+			auto valTargets = Custom({ 3, 1 }, 2.0f);
 
 			auto metric = [&](const Tensor<float>& pred, const Tensor<float>& target) -> float {
 				size_t correct = 0;
@@ -362,16 +344,14 @@ TEST_SUITE("Trainer Tests") {
 
 			SGD opt{ parameters, 0.1f };
 
-			auto lossFn = [&](const auto& pred, const auto& target) {
-				return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-			};
+			BCELogitsLayer<float> lossLayer;
 
-			Trainer<float> trainer{ model, opt, lossFn};
+			Trainer<float> trainer{ model, opt, lossLayer };
 
-			auto trainInputs = Tensor<float>::Ones({ 3, 2 });
-			auto trainTargets = Tensor<float>::Custom({ 3, 1 }, 3.0f);
-			auto valInputs = Tensor<float>::Zeros({ 3, 2 });
-			auto valTargets = Tensor<float>::Custom({ 3, 1 }, 2.0f);
+			auto trainInputs = Ones<float>({ 3, 2 });
+			auto trainTargets = Custom({ 3, 1 }, 3.0f);
+			auto valInputs = Zeros<float>({ 3, 2 });
+			auto valTargets = Custom({ 3, 1 }, 2.0f);
 
 			auto metric = [&](const Tensor<float>& pred, const Tensor<float>& target) -> float {
 				size_t correct = 0;
@@ -402,7 +382,7 @@ TEST_SUITE("Trainer Tests") {
 			CHECK(state.globalStep == 3);
 			CHECK(state.hasBestMetric);
 
-			Trainer<float> trainer2{ model, opt, lossFn };
+			Trainer<float> trainer2{ model, opt, lossLayer };
 			auto state2 = trainer2.GetState();
 
 			CHECK(state2.currentEpoch == 0);

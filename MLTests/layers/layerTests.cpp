@@ -18,7 +18,7 @@ TEST_SUITE("Module/Layer Tests") {
 		SUBCASE("Empty Sequential module returns unchanged input") {
 			Sequential<float> model;
 
-			auto input = Tensor<float>::Custom({ 2, 3 }, 4.0f);
+			auto input = Custom({ 2, 3 }, 4.0f);
 			auto result = model(input);
 			
 			size_t size = input.NumElements();
@@ -32,7 +32,7 @@ TEST_SUITE("Module/Layer Tests") {
 			Sequential<float> model;
 			model.Emplace<LinearLayer<float>>(2, 3);
 
-			auto input = Tensor<float>::Custom({ 3, 2 }, 3.0f);
+			auto input = Custom({ 3, 2 }, 3.0f);
 			auto result = model.Forward(input);
 
 			CHECK(result.GetShape() == Shape(3, 3));

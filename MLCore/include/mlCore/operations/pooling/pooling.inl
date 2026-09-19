@@ -47,7 +47,7 @@ namespace MLCore::Operations {
 
 		const size_t outputLength = ComputePoolOutputSize(inputLength, filterLength, actualStride, padding, dilation, ceilMode);
 
-		TensorCore::Tensor<T> output{ {batchSize, channels, outputLength} };
+		TensorCore::Tensor<T> output{ {batchSize, channels, outputLength}, input.GetAllocator() };
 
 		std::optional<TensorCore::Tensor<T>> indices;
 
@@ -167,7 +167,7 @@ namespace MLCore::Operations {
 		const size_t outputHeight = ComputePoolOutputSize(inputHeight, filterHeight, actualStrideH, paddingH, dilationH, ceilMode);
 		const size_t outputWidth = ComputePoolOutputSize(inputWidth, filterWidth, actualStrideW, paddingW, dilationW, ceilMode);
 
-		TensorCore::Tensor<T> output{ {batchSize, channels, outputHeight, outputWidth} };
+		TensorCore::Tensor<T> output{ {batchSize, channels, outputHeight, outputWidth}, input.GetAllocator() };
 
 		std::optional<TensorCore::Tensor<T>> indices;
 		
@@ -303,7 +303,7 @@ namespace MLCore::Operations {
 		const size_t outputHeight = ComputePoolOutputSize(inputHeight, filterHeight, actualStrideH, paddingH, dilationH, ceilMode);
 		const size_t outputWidth = ComputePoolOutputSize(inputWidth, filterWidth, actualStrideW, paddingW, dilationW, ceilMode);
 
-		TensorCore::Tensor<T> output{ {batchSize, channels, outputDepth, outputHeight, outputWidth} };
+		TensorCore::Tensor<T> output{ {batchSize, channels, outputDepth, outputHeight, outputWidth}, input.GetAllocator() };
 
 		std::optional<TensorCore::Tensor<T>> indices;
 

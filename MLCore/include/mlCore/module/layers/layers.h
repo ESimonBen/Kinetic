@@ -1,7 +1,8 @@
- /// layers.h
+/// layers.h
 
 /// All layer header files
 #include <mlCore/module/layers/linearLayer.h>
+#include <mlCore/module/layers/loss/lossLayers.h>
 #include <mlCore/module/layers/pooling/maxPoolingLayers.h>
 #include <mlCore/module/layers/pooling/minPoolingLayers.h>
 #include <mlCore/module/layers/activation/activationLayers.h>

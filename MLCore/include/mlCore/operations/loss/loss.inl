@@ -264,7 +264,7 @@ namespace MLCore::Operations {
 			throw std::out_of_range("ERROR: CrossEntropyWithLogits: Axis out of bounds");
 		}
 
-		TensorCore::Tensor<T> logSoftmax = AxisLogSoftmax(logits, axis);
+		TensorCore::Tensor<T> logSoftmax = LogSoftmax(logits, axis);
 
 		TensorCore::Tensor<T> mul = Multiply(targets, logSoftmax);
 		TensorCore::Tensor<T> neg = Negate(mul);

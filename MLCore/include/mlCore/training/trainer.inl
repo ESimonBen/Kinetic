@@ -4,8 +4,8 @@
 
 namespace MLCore::Training {
 	template <typename T>
-	inline Trainer<T>::Trainer(NN::Module<T>& model, Optimizers::Optimizer<T>& optimizer, LossFn<T> lossFn)
-		: m_Model(model), m_Optimizer(optimizer), m_LossFn(lossFn)
+	inline Trainer<T>::Trainer(NN::Module<T>& model, Optimizers::Optimizer<T>& optimizer, NN::LossLayer<T>& lossLayer)
+		: m_Model(model), m_Optimizer(optimizer), m_LossLayer(lossLayer)
 	{}
 	
 	template <typename T>
@@ -29,7 +29,7 @@ namespace MLCore::Training {
 				auto pred = m_Model.Forward(x);
 
 				/// Loss
-				auto loss = m_LossFn(pred, y);
+				auto loss = m_LossLayer.Forward(pred, y);
 
 				/// Metrics
 				auto metrics = ComputeMetrics(pred, y);
@@ -119,7 +119,7 @@ namespace MLCore::Training {
 				auto pred = m_Model.Forward(x);
 
 				/// Loss
-				auto loss = m_LossFn(pred, y);
+				auto loss = m_LossLayer.Forward(pred, y);
 
 				/// Metrics
 				auto metrics = ComputeMetrics(pred, y);
@@ -291,7 +291,7 @@ namespace MLCore::Training {
 			auto pred = m_Model.Forward(x);
 
 			/// Loss
-			auto loss = m_LossFn(pred, y);
+			auto loss = m_LossLayer.Forward(pred, y);
 			evalResult.loss += loss[0];
 
 			/// Metrics

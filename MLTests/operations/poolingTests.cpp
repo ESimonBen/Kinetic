@@ -57,7 +57,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool1D strides change output dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6 });
+			auto input = Ones<float>({ 1, 1, 6 });
 
 			auto output = MaxPool1D(input, 2, 1);
 
@@ -69,7 +69,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool1D padding correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6 });
+			auto input = Ones<float>({ 1, 1, 6 });
 
 			auto output = MaxPool1D(input, 2, 0, 1);
 
@@ -81,7 +81,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool1D dilation correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6 });
+			auto input = Ones<float>({ 1, 1, 6 });
 
 			auto output = MaxPool1D(input, 2, 1, 0, 2);
 
@@ -93,7 +93,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool1D rejects invalid input dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 2 });
+			auto input = Ones<float>({ 1, 2 });
 
 			CHECK_THROWS_AS(MaxPool1D(input, 1), std::runtime_error);
 		}
@@ -157,7 +157,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool2D strides change output dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6, 6});
+			auto input = Ones<float>({ 1, 1, 6, 6});
 
 			auto output = MaxPool2D(input, 2, 2, 1, 1);
 
@@ -169,7 +169,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool2D padding correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6, 6 });
+			auto input = Ones<float>({ 1, 1, 6, 6 });
 
 			auto output = MaxPool2D(input, 2, 2, 0, 0, 1, 1);
 
@@ -181,7 +181,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool2D dilation correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 6, 6 });
+			auto input = Ones<float>({ 1, 1, 6, 6 });
 
 			auto output = MaxPool2D(input, 2, 2, 1, 1, 0, 0, 2, 2);
 
@@ -193,7 +193,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool2D rejects invalid input dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 2 });
+			auto input = Ones<float>({ 1, 1, 2 });
 
 			CHECK_THROWS_AS(MaxPool2D(input, 1, 1), std::runtime_error);
 		}
@@ -264,7 +264,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool3D strides change output dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 4, 4, 4 });
+			auto input = Ones<float>({ 1, 1, 4, 4, 4 });
 
 			auto output = MaxPool3D(input, 2, 2, 2, 1, 1, 1);
 
@@ -276,7 +276,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool3D padding correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 4, 4, 4 });
+			auto input = Ones<float>({ 1, 1, 4, 4, 4 });
 
 			auto output = MaxPool3D(input, 2, 2, 2, 0, 0, 0, 1, 1, 1);
 
@@ -288,7 +288,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool3D dilation correctly maintains dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 4, 4, 4 });
+			auto input = Ones<float>({ 1, 1, 4, 4, 4 });
 
 			auto output = MaxPool3D(input, 2, 2, 2, 1, 1, 1, 0, 0, 0, 2, 2, 2);
 
@@ -300,7 +300,7 @@ TEST_SUITE("Pooling Operation Tests") {
 		}
 
 		SUBCASE("MaxPool3D rejects invalid input dimensions") {
-			auto input = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto input = Ones<float>({ 1, 1, 2, 2 });
 
 			CHECK_THROWS_AS(MaxPool3D(input, 1, 1, 1), std::runtime_error);
 		}

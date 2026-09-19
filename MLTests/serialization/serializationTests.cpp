@@ -94,7 +94,7 @@ TEST_SUITE("Serialization Tests") {
 
 				BinaryWriter writer{ out };
 
-				auto tensor = Tensor<float>::Custom({ 3, 2 }, 5.0f);
+				auto tensor = Custom({ 3, 2 }, 5.0f);
 
 				writer.WriteTensor(tensor);
 			}
@@ -322,15 +322,13 @@ TEST_SUITE("Serialization Tests") {
 			}
 
 			SGD opt{ parameters, 0.1f, 0.5f };
+			
+			BCELogitsLayer<float> lossLayer;
 
-			auto lossFn = [](const Tensor<float>& pred, const Tensor<float>& target) {
-				return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-			};
+			Trainer<float> trainer{ model, opt, lossLayer };
 
-			Trainer<float> trainer{ model, opt, lossFn };
-
-			auto inputs = Tensor<float>::Ones({ 3, 2 });
-			auto targets = Tensor<float>::Custom({ 3, 1 }, 5.0f);
+			auto inputs = Ones<float>({ 3, 2 });
+			auto targets = Custom({ 3, 1 }, 5.0f);
 
 			trainer.Fit(inputs, targets, 5, 2);
 
@@ -338,7 +336,7 @@ TEST_SUITE("Serialization Tests") {
 
 			Checkpoint::Save<float>(model, "testFiles/checkpointTest5.ckpt", nullptr, nullptr, &state);
 
-			Trainer<float> trainer2{ model, opt, lossFn };
+			Trainer<float> trainer2{ model, opt, lossLayer };
 
 			auto state2 = trainer2.GetState();
 

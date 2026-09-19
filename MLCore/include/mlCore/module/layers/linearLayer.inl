@@ -42,6 +42,18 @@ namespace MLCore::NN {
 			return result;
 		}
 	}
+
+	template <typename T>
+	inline void LinearLayer<T>::CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out) {
+		out.push_back(std::ref(m_Weight));
+		out.push_back(std::ref(m_Bias));
+	}
+
+	template <typename T>
+	inline void LinearLayer<T>::CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const {
+		out.push_back(std::cref(m_Weight));
+		out.push_back(std::cref(m_Bias));
+	}
 	
 	template <typename T>
 	inline void LinearLayer<T>::CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) {
@@ -59,7 +71,7 @@ namespace MLCore::NN {
 			return (name.empty()) ? suffix : name + "." + suffix;
 		};
 
-		out.emplace_back(MakeName("weight"), std::ref(m_Weight));
-		out.emplace_back(MakeName("bias"), std::ref(m_Bias));
+		out.emplace_back(MakeName("weight"), std::cref(m_Weight));
+		out.emplace_back(MakeName("bias"), std::cref(m_Bias));
 	}
 }

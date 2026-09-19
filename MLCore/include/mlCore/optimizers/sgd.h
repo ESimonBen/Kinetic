@@ -66,10 +66,10 @@ namespace MLCore::Optimizers {
 	class SGDMomentum : public Optimizer<T> {
 	public:
 		/// <summary>
-		/// Constructs an SGDMomentum optimizer configured with the given parameters and hyperparameters. Delegates base initialization to Optimizer<T>, stores momentum-related settings, and allocates zero-initialized velocity tensors for each parameter.
+		/// Constructs an SGDMomentum optimizer configured with the given parameters and hyperparameters. Delegates base initialization to Optimizer, stores momentum-related settings, and allocates zero-initialized velocity tensors for each parameter.
 		/// </summary>
 		/// <typeparam name="T">Numeric type used for parameters, hyperparameters, and tensor values (e.g., float or double).</typeparam>
-		/// <param name="params">A vector of reference_wrappers to NN::Parameter<T> representing the parameters to optimize. Ownership remains with the caller; the constructor registers these parameters and creates corresponding velocity tensors.</param>
+		/// <param name="params">A vector of reference_wrappers to NN::Parameter representing the parameters to optimize. Ownership remains with the caller; the constructor registers these parameters and creates corresponding velocity tensors.</param>
 		/// <param name="learningRate">The initial learning rate used by the optimizer.</param>
 		/// <param name="momentum">The momentum coefficient that controls the contribution of past updates.</param>
 		/// <param name="weightDecay">The weight decay (L2 regularization) coefficient applied to parameters (forwarded to the base Optimizer).</param>

@@ -122,7 +122,7 @@ namespace MLCore::Operations {
 	TensorCore::Tensor<T> GreaterThan(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& B);
 
 	/// <summary>
-	/// Performs an element-wise less-than comparison between two tensors and returns a tensor of the same shape containing 1 (cast to T) where A < B and 0 otherwise. Validates that both tensors are non-empty, have the same shape, and reside on the same allocator; throws std::runtime_error on failure.
+	/// Performs an element-wise less-than comparison between two tensors and returns a tensor of the same shape containing 1 (cast to T) where A &lt; B and 0 otherwise. Validates that both tensors are non-empty, have the same shape, and reside on the same allocator; throws std::runtime_error on failure.
 	/// </summary>
 	/// <typeparam name="T">The element type of the input tensors and of the returned tensor. Output elements are either 1 or 0 cast to T.</typeparam>
 	/// <param name="A">The first input tensor (const reference). Must be non-empty, have the same shape as B, and be on the same allocator as B.</param>

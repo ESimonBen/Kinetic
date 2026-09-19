@@ -162,7 +162,6 @@ namespace MLCore::Operations {
 					sum += A[base + j * inner];
 				}
 
-				// Let's see if this works
 				size_t tmp = o;
 
 				for (int b = ((int)axis) - 1; b >= 0; --b) {
@@ -182,7 +181,8 @@ namespace MLCore::Operations {
 					tmp /= dims[b];
 				}
 
-				result(outCoords) = sum;
+				std::vector<int64_t> finalOutCoords{ outCoords.begin(), outCoords.end() };
+				result(finalOutCoords) = sum;
 			}
 		}
 
@@ -203,6 +203,10 @@ namespace MLCore::Operations {
 		size_t axisSize = A.Dims()[axis];
 
 		TensorCore::Tensor<T> result = DivideScalar(AxisSum(A, axis, keepDims), static_cast<T>(axisSize), false);
+
+		if (A.RequiresGrad()) {
+			result.SetRequiresGrad(true);
+		}
 
 		return result;
 	}

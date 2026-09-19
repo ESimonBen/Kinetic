@@ -13,7 +13,7 @@ using namespace MLCore::Schedulers;
 TEST_SUITE("Learning Rate Scheduler Tests") {
 	TEST_CASE("Step Scheduler Tests") {
 		SUBCASE("Step Scheduler Constructor") {
-			auto weight = Tensor<float>::Custom({ 2, 3 }, 5.0f);
+			auto weight = Custom({ 2, 3 }, 5.0f);
 
 			Parameter param{ weight };
 			std::vector<std::reference_wrapper<Parameter<float>>> params{ param };
@@ -28,7 +28,7 @@ TEST_SUITE("Learning Rate Scheduler Tests") {
 		}
 
 		SUBCASE("Step Scheduler correctly updates learning rates") {
-			auto weight = Tensor<float>::Custom({ 2, 3 }, 5.0f);
+			auto weight = Custom({ 2, 3 }, 5.0f);
 
 			Parameter param{ weight };
 			std::vector<std::reference_wrapper<Parameter<float>>> params{ param };
@@ -48,9 +48,9 @@ TEST_SUITE("Learning Rate Scheduler Tests") {
 		}
 
 		SUBCASE("Step Scheduler correctly updates multiple learning rates") {
-			auto weight1 = Tensor<float>::Custom({ 2, 3 }, 3.0f);
-			auto weight2 = Tensor<float>::Custom({ 2, 3 }, 5.0f);
-			auto weight3 = Tensor<float>::Custom({ 2, 3 }, 7.0f);
+			auto weight1 = Custom({ 2, 3 }, 3.0f);
+			auto weight2 = Custom({ 2, 3 }, 5.0f);
+			auto weight3 = Custom({ 2, 3 }, 7.0f);
 
 			Parameter param1{ weight1 };
 			Parameter param2{ weight2 };
@@ -83,7 +83,7 @@ TEST_SUITE("Learning Rate Scheduler Tests") {
 
 	TEST_CASE("Exponential Scheduler Tests") {
 		SUBCASE("Exponential Scheduler Constructor") {
-			auto weight = Tensor<float>::Custom({ 2, 3 }, 5.0f);
+			auto weight = Custom({ 2, 3 }, 5.0f);
 
 			Parameter param{ weight };
 			std::vector<std::reference_wrapper<Parameter<float>>> params{ param };
@@ -98,7 +98,7 @@ TEST_SUITE("Learning Rate Scheduler Tests") {
 		}
 
 		SUBCASE("Exponential Scheduler correctly updates learning rates") {
-			auto weight = Tensor<float>::Custom({ 2, 3 }, 5.0f);
+			auto weight = Custom({ 2, 3 }, 5.0f);
 
 			Parameter param{ weight };
 			std::vector<std::reference_wrapper<Parameter<float>>> params{ param };
@@ -118,9 +118,9 @@ TEST_SUITE("Learning Rate Scheduler Tests") {
 		}
 
 		SUBCASE("Exponential Scheduler correctly updates multiple learning rates") {
-			auto weight1 = Tensor<float>::Custom({ 2, 3 }, 3.0f);
-			auto weight2 = Tensor<float>::Custom({ 2, 3 }, 5.0f);
-			auto weight3 = Tensor<float>::Custom({ 2, 3 }, 7.0f);
+			auto weight1 = Custom({ 2, 3 }, 3.0f);
+			auto weight2 = Custom({ 2, 3 }, 5.0f);
+			auto weight3 = Custom({ 2, 3 }, 7.0f);
 
 			Parameter param1{ weight1 };
 			Parameter param2{ weight2 };

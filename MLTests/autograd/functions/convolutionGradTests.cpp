@@ -14,10 +14,10 @@ TEST_SUITE("Convolution Gradient Tests") {
 			input[1] = 3.0f;
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Custom({ 1, 1, 1 }, 4.0f);
+			auto kernel = Custom({ 1, 1, 1 }, 4.0f);
 			kernel.SetRequiresGrad(true);
 
-			auto bias = Tensor<float>::Ones({ 1 });
+			auto bias = Ones<float>({ 1 });
 			bias.SetRequiresGrad(true);
 
 			auto output = Conv1D(input, kernel, &bias);
@@ -59,7 +59,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -97,7 +97,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -124,14 +124,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2 });
+			auto kernel = Ones<float>({ 1, 1, 2 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv1D<float>(input, kernel, nullptr, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -155,14 +155,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 3 });
+			auto kernel = Ones<float>({ 1, 1, 3 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv1D<float>(input, kernel, nullptr, 1, 1);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -187,14 +187,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2 });
+			auto kernel = Ones<float>({ 1, 1, 2 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv1D<float>(input, kernel, nullptr, 1, 0, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 3));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 3 });
+			auto gradOutput = Ones<float>({ 1, 1, 3 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -218,10 +218,10 @@ TEST_SUITE("Convolution Gradient Tests") {
 			input[1] = 3.0f;
 			input.SetRequiresGrad(true);
 			
-			auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1 }, 4.0f);
+			auto kernel = Custom({ 1, 1, 1, 1 }, 4.0f);
 			kernel.SetRequiresGrad(true);
 
-			auto bias = Tensor<float>::Ones({ 1 });
+			auto bias = Ones<float>({ 1 });
 			bias.SetRequiresGrad(true);
 
 			auto output = Conv2D(input, kernel, &bias);
@@ -263,7 +263,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -313,7 +313,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 2, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 2, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -344,14 +344,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto kernel = Ones<float>({ 1, 1, 2, 2 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv2D<float>(input, kernel, nullptr, 2, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -377,14 +377,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 3, 3 });
+			auto kernel = Ones<float>({ 1, 1, 3, 3 });
 			kernel.SetRequiresGrad(true);
 			
 			auto output = Conv2D<float>(input, kernel, nullptr, 1, 1, 1, 1);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -415,14 +415,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto kernel = Ones<float>({ 1, 1, 2, 2 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv2D<float>(input, kernel, nullptr, 1, 1, 0, 0, 2, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 3, 3));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 3, 3 });
+			auto gradOutput = Ones<float>({ 1, 1, 3, 3 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -463,10 +463,10 @@ TEST_SUITE("Convolution Gradient Tests") {
 			input[1] = 3.0f;
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1, 1 }, 4.0f);
+			auto kernel = Custom({ 1, 1, 1, 1, 1 }, 4.0f);
 			kernel.SetRequiresGrad(true);
 
-			auto bias = Tensor<float>::Ones({ 1 });
+			auto bias = Ones<float>({ 1 });
 			bias.SetRequiresGrad(true);
 
 			auto output = Conv3D(input, kernel, &bias);
@@ -508,7 +508,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2, 2));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2, 2 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2, 2 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -582,7 +582,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 2, 2, 1));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 2, 2, 2, 1 });
+			auto gradOutput = Ones<float>({ 1, 2, 2, 2, 1 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -613,14 +613,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
+			auto kernel = Ones<float>({ 1, 1, 2, 2, 1 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv3D<float>(input, kernel, nullptr, 2, 2, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2, 1));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2, 1 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -646,14 +646,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 3, 3, 1 });
+			auto kernel = Ones<float>({ 1, 1, 3, 3, 1 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv3D<float>(input, kernel, nullptr, 1, 1, 1, 1, 1, 1);
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2, 3));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 2, 2, 3 });
+			auto gradOutput = Ones<float>({ 1, 1, 2, 2, 3 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();
@@ -684,14 +684,14 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			input.SetRequiresGrad(true);
 
-			auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
+			auto kernel = Ones<float>({ 1, 1, 2, 2, 1 });
 			kernel.SetRequiresGrad(true);
 
 			auto output = Conv3D<float>(input, kernel, nullptr, 1, 1, 1, 0, 0, 0, 2, 2, 2);
 
 			CHECK(output.GetShape() == Shape(1, 1, 3, 3, 1));
 
-			auto gradOutput = Tensor<float>::Ones({ 1, 1, 3, 3, 1 });
+			auto gradOutput = Ones<float>({ 1, 1, 3, 3, 1 });
 			output.Backward(gradOutput);
 
 			auto gradInput = input.Grad();

@@ -27,7 +27,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double).</typeparam>
 		/// <param name="input">The input tensor to be pooled (passed by const reference).</param>
 		/// <returns>A tensor containing the result of applying 1D max pooling to the input using the layer's configured filter length, stride, padding, dilation, and ceil-mode settings.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	private:
 		size_t m_FilterLength; /// Stores the length of the filter.
@@ -65,7 +65,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensor (e.g., float, double, int).</typeparam>
 		/// <param name="input">The input tensor to be pooled (const reference).</param>
 		/// <returns>A TensorCore::Tensor containing the result of the 2D max-pooling operation.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	private:
 		size_t m_FilterHeight, m_FilterWidth; /// Stores the height and width of the filter.
@@ -110,7 +110,7 @@ namespace MLCore::NN {
 		/// <typeparam name="T">Element type of the tensor (for example float, double, or int).</typeparam>
 		/// <param name="input">Input tensor to be pooled (e.g., layout: batch, channels, depth, height, width).</param>
 		/// <returns>A tensor containing the result of applying 3D max pooling to the input. The output shape is determined by the layer's filter dimensions, strides, paddings, dilations, and ceil-mode.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
 
 	private:
 		size_t m_FilterDepth, m_FilterHeight, m_FilterWidth; /// Stores the depth, height and width of the filter.

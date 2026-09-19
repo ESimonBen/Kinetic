@@ -1,4 +1,4 @@
- /// activation.h
+/// activation.h
 #pragma once
 #include <mlCore/tensor/tensor.h>
 
@@ -8,7 +8,7 @@ namespace MLCore::Operations {
 	/// </summary>
 	/// <typeparam name="T">Element type of the tensor (e.g., float, double).</typeparam>
 	/// <param name="A">Input tensor whose elements will be replaced by max(0, value).</param>
-	/// <returns>A new TensorCore::Tensor<T> with the same shape as A containing ReLU(A). If A.RequiresGrad() is true, the returned tensor will require gradients and its gradient function will be set to the corresponding ReLU gradient function.</returns>
+	/// <returns>A new TensorCore::Tensor with the same shape as A containing ReLU(A). If A.RequiresGrad() is true, the returned tensor will require gradients and its gradient function will be set to the corresponding ReLU gradient function.</returns>
 	template <typename T>
 	TensorCore::Tensor<T> ReLU(const TensorCore::Tensor<T>& A);
 
@@ -17,8 +17,8 @@ namespace MLCore::Operations {
 	/// </summary>
 	/// <typeparam name="T">The numeric element type of the tensor (e.g., float, double).</typeparam>
 	/// <param name="A">The input tensor to transform.</param>
-	/// <param name="alpha">Slope for negative input values (multiplier applied to elements <= 0).</param>
-	/// <returns>A new Tensor<T> with the same shape as A containing the Leaky ReLU result for each element. If A.RequiresGrad() is true, the returned tensor will require gradients and have its gradient function set.</returns>
+	/// <param name="alpha">Slope for negative input values (multiplier applied to elements &lt;= 0).</param>
+	/// <returns>A new Tensor with the same shape as A containing the Leaky ReLU result for each element. If A.RequiresGrad() is true, the returned tensor will require gradients and have its gradient function set.</returns>
 	template <typename T>
 	TensorCore::Tensor<T> LeakyReLU(const TensorCore::Tensor<T>& A, T alpha);
 
@@ -45,19 +45,19 @@ namespace MLCore::Operations {
 	/// </summary>
 	/// <typeparam name="T">Element type of the tensor (e.g., float or double).</typeparam>
 	/// <param name="A">Input tensor whose elements are used to compute the softmax. The operation is applied over all elements (flattened tensor). If A.RequiresGrad() is true, the returned tensor will be configured to propagate gradients.</param>
-	/// <returns>A TensorCore::Tensor<T> with the same shape as A containing the softmax-normalized values (computed as exp(A[i] - max(A)) / sum(exp(A[j] - max(A)))) and, if A required gradients, configured to compute gradients through a Softmax gradient function.</returns>
+	/// <returns>A TensorCore::Tensor with the same shape as A containing the softmax-normalized values (computed as exp(A[i] - max(A)) / sum(exp(A[j] - max(A)))) and, if A required gradients, configured to compute gradients through a Softmax gradient function.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> Softmax(const TensorCore::Tensor<T>& A); /// Should not be used in actual machine learning contexts, debugging / teaching moment for me only
+	TensorCore::Tensor<T> SoftmaxAll(const TensorCore::Tensor<T>& A); /// Should not be used in actual machine learning contexts, debugging / teaching moment for me only
 
 	/// <summary>
 	/// Computes the softmax along the specified axis of the input tensor using a numerically stable implementation (subtracts the maximum before exponentiation). If the input requires gradients, the returned tensor will also require gradients and a corresponding gradient function will be attached. Throws std::out_of_range if axis is out of bounds.
 	/// </summary>
-	/// <typeparam name="T">Element type of the tensor (e.g., float or double). Must support numeric operations such as std::exp and numeric_limits<T>::infinity().</typeparam>
+	/// <typeparam name="T">Element type of the tensor (e.g., float or double). Must support numeric operations such as std::exp and numeric_limits::infinity().</typeparam>
 	/// <param name="A">The input tensor. Softmax will be computed over slices along the specified axis.</param>
 	/// <param name="axis">The axis index along which to compute softmax. Must be less than A.Rank(); otherwise std::out_of_range is thrown.</param>
-	/// <returns>A new TensorCore::Tensor<T> with the same shape as A where values along the given axis are replaced by their softmax probabilities (each slice along the axis sums to 1). If A.RequiresGrad() was true, the returned tensor will require gradients and have an attached gradient function.</returns>
+	/// <returns>A new TensorCore::Tensor with the same shape as A where values along the given axis are replaced by their softmax probabilities (each slice along the axis sums to 1). If A.RequiresGrad() was true, the returned tensor will require gradients and have an attached gradient function.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> AxisSoftmax(const TensorCore::Tensor<T>& A, size_t axis);
+	TensorCore::Tensor<T> Softmax(const TensorCore::Tensor<T>& A, size_t axis);
 
 	/// <summary>
 	/// Computes the log-softmax of the input tensor along the specified axis using a numerically stable method.
@@ -67,7 +67,7 @@ namespace MLCore::Operations {
 	/// <param name="axis">Index of the axis (dimension) along which to compute the log-softmax. Throws std::out_of_range if axis >= A.Rank().</param>
 	/// <returns>A tensor of the same shape as A containing the log-softmax values computed along the specified axis.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> AxisLogSoftmax(const TensorCore::Tensor<T>& A, size_t axis); /// Because of numerical stability, apparently
+	TensorCore::Tensor<T> LogSoftmax(const TensorCore::Tensor<T>& A, size_t axis); /// Because of numerical stability, apparently
 }
 
 #include "activation.inl"

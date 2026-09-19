@@ -97,7 +97,7 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	TensorCore::Tensor<T> Softmax(const TensorCore::Tensor<T>& A) {
+	TensorCore::Tensor<T> SoftmaxAll(const TensorCore::Tensor<T>& A) {
 		if (A.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be empty");
 		}
@@ -133,9 +133,9 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	TensorCore::Tensor<T> AxisSoftmax(const TensorCore::Tensor<T>& A, size_t axis) {
+	TensorCore::Tensor<T> Softmax(const TensorCore::Tensor<T>& A, size_t axis) {
 		if (axis >= A.Rank()) {
-			throw std::out_of_range("ERROR: AxisSoftmax: Axis out of bounds");
+			throw std::out_of_range("ERROR: Softmax: Axis out of bounds");
 		}
 
 		const std::vector<size_t>& dims = A.Dims();
@@ -191,9 +191,9 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	TensorCore::Tensor<T> AxisLogSoftmax(const TensorCore::Tensor<T>& A, size_t axis) {
+	TensorCore::Tensor<T> LogSoftmax(const TensorCore::Tensor<T>& A, size_t axis) {
 		if (axis >= A.Rank()) {
-			throw std::out_of_range("ERROR: AxisLogSoftmax: Axis out of bounds");
+			throw std::out_of_range("ERROR: LogSoftmax: Axis out of bounds");
 		}
 
 		TensorCore::Tensor<T> axisMax = AxisMax(A, axis, true); /// For "numerical stability"

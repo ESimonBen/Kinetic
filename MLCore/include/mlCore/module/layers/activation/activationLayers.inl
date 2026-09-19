@@ -34,4 +34,24 @@ namespace MLCore::NN {
 	inline TensorCore::Tensor<T> SigmoidLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
 		return Operations::Sigmoid(input);
 	}
+	
+	template <typename T>
+	inline SoftmaxLayer<T>::SoftmaxLayer(size_t axis)
+		: m_Axis(axis)
+	{}
+	
+	template <typename T>
+	inline TensorCore::Tensor<T> SoftmaxLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
+		return Operations::Softmax(input, m_Axis);
+	}
+	
+	template <typename T>
+	inline LogSoftmaxLayer<T>::LogSoftmaxLayer(size_t axis)
+		: m_Axis(axis)
+	{}
+	
+	template <typename T>
+	inline TensorCore::Tensor<T> LogSoftmaxLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
+		return Operations::LogSoftmax(input, m_Axis);
+	}
 }

@@ -6,15 +6,9 @@
 #include <mlCore/data/dataLoader.h>
 #include <mlCore/optimizers/optimizer.h>
 #include <mlCore/schedulers/lrScheduler.h>
+#include <mlCore/module/layers/loss/lossLayers.h>
 
 namespace MLCore::Training {
-	/// <summary>
-	/// Type alias for a callable loss function that takes two tensors and produces a tensor result.
-	/// </summary>
-	/// <typeparam name="T">Element (scalar) type of the tensors (for example, float or double).</typeparam>
-	template <typename T>
-	using LossFn = std::function<TensorCore::Tensor<T>(const TensorCore::Tensor<T>&, const TensorCore::Tensor<T>&)>;
-
 	/// <summary>
 	/// Type alias for a std::function representing a metric that takes predicted and target tensors and returns a metric value of type T.
 	/// </summary>
@@ -83,19 +77,19 @@ namespace MLCore::Training {
 	class Trainer {
 	public:
 		/// <summary>
-		/// Initializes a Trainer<T> instance with a model, an optimizer, and a loss function.
+		/// Initializes a Trainer instance with a model, an optimizer, and a loss function.
 		/// </summary>
 		/// <typeparam name="T">Numeric/data type used by the model, optimizer, and loss computations (e.g., float or double).</typeparam>
 		/// <param name="model">Reference to the neural network module to be trained; stored as the trainer's model.</param>
 		/// <param name="optimizer">Reference to the optimizer used to update the model's parameters during training; stored by the trainer.</param>
-		/// <param name="lossFn">Loss function (callable or functor) used to compute training loss; stored by the trainer.</param>
-		Trainer(NN::Module<T>& model, Optimizers::Optimizer<T>& optimizer, LossFn<T> lossFn);
+		/// <param name="lossFn">Loss layer used to compute training loss; stored by the trainer.</param>
+		Trainer(NN::Module<T>& model, Optimizers::Optimizer<T>& optimizer, NN::LossLayer<T>& lossLayer);
 
 		/// <summary>
 		/// Trains the model for a specified number of epochs using batches from the given DataLoader. For each batch it runs the forward pass, computes loss and metrics, performs backward and optimizer steps, updates learning rate scheduler (if configured), accumulates per-epoch loss and metrics, and calls batch/epoch callbacks. Throws std::runtime_error if an epoch contains no batches.
 		/// </summary>
 		/// <typeparam name="T">Numeric type used for model values, losses, and metrics (for example float or double).</typeparam>
-		/// <param name="dataLoader">Reference to a Data::DataLoader<T> that supplies training batches. The loader is reset at the start of each epoch and iterated until exhausted.</param>
+		/// <param name="dataLoader">Reference to a Data::DataLoader that supplies training batches. The loader is reset at the start of each epoch and iterated until exhausted.</param>
 		/// <param name="epochs">Number of epochs to run; training proceeds from the current epoch (m_CurrentEpoch) up to m_CurrentEpoch + epochs. Each epoch processes all batches provided by dataLoader.</param>
 		void Fit(Data::DataLoader<T>& dataLoader, int epochs);
 
@@ -134,7 +128,7 @@ namespace MLCore::Training {
 		/// Sets the trainer's learning-rate scheduler and the scheduler step mode.
 		/// </summary>
 		/// <typeparam name="T">The numeric type used by the Trainer and the learning-rate scheduler (e.g., float or double).</typeparam>
-		/// <param name="scheduler">Reference to a Schedulers::LRScheduler<T> instance to use. The trainer stores a pointer to this scheduler, so the caller must ensure the scheduler remains valid for the trainer's lifetime.</param>
+		/// <param name="scheduler">Reference to a Schedulers::LRScheduler instance to use. The trainer stores a pointer to this scheduler, so the caller must ensure the scheduler remains valid for the trainer's lifetime.</param>
 		/// <param name="schedulerMode">SchedulerStepMode value that specifies when or how the scheduler should be advanced.</param>
 		void SetScheduler(Schedulers::LRScheduler<T>& scheduler, SchedulerStepMode schedulerMode);
 
@@ -149,14 +143,14 @@ namespace MLCore::Training {
 		/// Returns a reference to the optimizer associated with this Trainer. The member function is const-qualified.
 		/// </summary>
 		/// <typeparam name="T">The type parameter for Trainer and Optimizers::Optimizer (the element/parameter type managed by the trainer).</typeparam>
-		/// <returns>A reference to the Optimizers::Optimizer<T> instance used by this Trainer.</returns>
+		/// <returns>A reference to the Optimizers::Optimizer instance used by this Trainer.</returns>
 		Optimizers::Optimizer<T>& GetOptimizer() const;
 
 		/// <summary>
 		/// Returns the pointer to trainer's learning-rate scheduler.
 		/// </summary>
 		/// <typeparam name="T">Type parameter used by Trainer and the scheduler.</typeparam>
-		/// <returns>Pointer to the Trainer's Schedulers::LRScheduler<T> instance. May be nullptr if no scheduler is set.</returns>
+		/// <returns>Pointer to the Trainer's Schedulers::LRScheduler instance. May be nullptr if no scheduler is set.</returns>
 		Schedulers::LRScheduler<T>* GetScheduler() const;
 
 		/// <summary>
@@ -178,17 +172,17 @@ namespace MLCore::Training {
 		void SetBestMetricTracking(const std::string& metricName, MetricMode mode);
 
 		/// <summary>
-		/// Returns a snapshot of the trainer's current state. The method constructs and returns a TrainerState<T> populated from the trainer's internal members (currentEpoch, globalStep, bestValidationMetric, and hasBestMetric) and does not modify the Trainer (const).
+		/// Returns a snapshot of the trainer's current state. The method constructs and returns a TrainerState populated from the trainer's internal members (currentEpoch, globalStep, bestValidationMetric, and hasBestMetric) and does not modify the Trainer (const).
 		/// </summary>
 		/// <typeparam name="T">Type parameter used by Trainer and TrainerState; represents the type used for metrics and any type-dependent state.</typeparam>
-		/// <returns>A TrainerState<T> object containing the trainer's currentEpoch, globalStep, bestValidationMetric, and hasBestMetric values.</returns>
+		/// <returns>A TrainerState object containing the trainer's currentEpoch, globalStep, bestValidationMetric, and hasBestMetric values.</returns>
 		TrainerState<T> GetState() const;
 
 		/// <summary>
 		/// Restores the trainer's internal state from the provided TrainerState object.
 		/// </summary>
 		/// <typeparam name="T">The element or numeric type used by the Trainer and TrainerState.</typeparam>
-		/// <param name="state">The source TrainerState<T> whose values (currentEpoch, globalStep, bestValidationMetric, hasBestMetric) are copied into this Trainer.</param>
+		/// <param name="state">The source TrainerState whose values (currentEpoch, globalStep, bestValidationMetric, hasBestMetric) are copied into this Trainer.</param>
 		void LoadState(const TrainerState<T>& state);
 
 	public:
@@ -199,9 +193,9 @@ namespace MLCore::Training {
 		/// <summary>
 		/// Runs the model in evaluation mode over all batches provided by the given data loader, computing and returning the average loss and averaged metrics. The function temporarily switches the model to evaluation mode, resets and consumes the data loader, restores the model's previous training state, and throws std::runtime_error if no batches are available.
 		/// </summary>
-		/// <typeparam name="T">Numeric type used for loss and metric accumulation and returned in EvaluationResult<T> (e.g., float or double).</typeparam>
-		/// <param name="dataLoader">Reference to a Data::DataLoader<T> that supplies evaluation batches. The loader is reset and then consumed (HasNext/Next) during evaluation; its contents will be advanced.</param>
-		/// <returns>An EvaluationResult<T> containing the mean loss and averaged metric values across all processed batches.</returns>
+		/// <typeparam name="T">Numeric type used for loss and metric accumulation and returned in EvaluationResult (e.g., float or double).</typeparam>
+		/// <param name="dataLoader">Reference to a Data::DataLoader that supplies evaluation batches. The loader is reset and then consumed (HasNext/Next) during evaluation; its contents will be advanced.</param>
+		/// <returns>An EvaluationResult containing the mean loss and averaged metric values across all processed batches.</returns>
 		EvaluationResult<T> Evaluate(Data::DataLoader<T>& dataLoader);
 
 		/// <summary>
@@ -211,7 +205,7 @@ namespace MLCore::Training {
 		/// <param name="inputs">Const reference to a tensor of input examples to evaluate.</param>
 		/// <param name="targets">Const reference to a tensor of expected outputs/labels corresponding to the inputs.</param>
 		/// <param name="batchSize">Number of samples per batch used when constructing the Data::DataLoader.</param>
-		/// <returns>An EvaluationResult<T> containing the aggregated evaluation results (e.g., metrics, loss) computed over the dataset.</returns>
+		/// <returns>An EvaluationResult containing the aggregated evaluation results (e.g., metrics, loss) computed over the dataset.</returns>
 		EvaluationResult<T> Evaluate(const TensorCore::Tensor<T>& inputs, const TensorCore::Tensor<T>& targets, size_t batchSize);
 		
 		/// <summary>
@@ -220,13 +214,13 @@ namespace MLCore::Training {
 		/// <typeparam name="T">Element and result type used by the tensors and metric functions (e.g., float or double).</typeparam>
 		/// <param name="pred">Const reference to the tensor of predicted values.</param>
 		/// <param name="target">Const reference to the tensor of target (ground-truth) values.</param>
-		/// <returns>An unordered_map<string, T> that maps each metric name to its computed value of type T; contains one entry for each configured metric in m_Metrics.</returns>
+		/// <returns>An unordered_map that maps each metric name to its computed value of type T; contains one entry for each configured metric in m_Metrics.</returns>
 		std::unordered_map<std::string, T> ComputeMetrics(const TensorCore::Tensor<T>& pred, const TensorCore::Tensor<T>& target);
 
 	private:
 		NN::Module<T>& m_Model; /// A reference to a neural network model.
 		Optimizers::Optimizer<T>& m_Optimizer; /// A reference to a neural network optimizer.
-		LossFn<T> m_LossFn; /// Loss function for backpropogation.
+		NN::LossLayer<T>& m_LossLayer; /// Loss function for backpropogation.
 		std::unordered_map<std::string, MetricFn<T>> m_Metrics; /// Map of metrics (e.g. accuracy, lowest loss, etc.)
 
 		Schedulers::LRScheduler<T>* m_Scheduler = nullptr; /// Non-owning pointer to scheduler (must outlive trainer)

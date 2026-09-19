@@ -12,7 +12,6 @@ using namespace MLCore;
 using namespace MLCore::NN;
 using namespace MLCore::Data;
 using namespace MLCore::Utils;
-using namespace MLCore::AutoGrad;
 using namespace MLCore::Training;
 using namespace MLCore::TensorCore;
 using namespace MLCore::Operations;
@@ -20,51 +19,56 @@ using namespace MLCore::Optimizers;
 using namespace MLCore::Schedulers;
 using namespace MLCore::Serialization;
 
-void TestXOR() {
-    std::cout << "=== XOR Nonlinear Test ===\n";
+void TestMNIST() {
+    std::cout << "=== Fake MNIST Model Test ===\n";
 
     /// -----------------------------
-    /// 1. Dataset (XOR)
+    /// 1. Dataset (Fake MNIST)
     /// -----------------------------
-    Tensor<float> x{ {4, 2} };
-    Tensor<float> y{ {4, 1} };
+    constexpr size_t datasetSize = 8;  // More samples
+    Tensor<float> x{ {datasetSize, 1, 28, 28}, Runtime::MLContext::GetSharedAllocator() };
+    x.FillRange(0.5f);  // Non-zero values (or randomize)
 
-    /// (0,0) -> 0
-    x[0] = 0;
-    x[1] = 0;
-    y[0] = 0;
+    Tensor<float> y{ {datasetSize, 10}, Runtime::MLContext::GetSharedAllocator() };
+    y.Fill(0.0f);
 
-    /// (0,1) -> 1
-    x[2] = 0;
-    x[3] = 1;
-    y[1] = 1;
-
-    /// (1,0) -> 1
-    x[4] = 1;
-    x[5] = 0;
-    y[2] = 1;
-
-    /// (1,1) -> 0
-    x[6] = 1;
-    x[7] = 1;
-    y[3] = 0;
+    // Create proper one-hot targets for all samples
+    for (size_t i = 0; i < datasetSize; ++i) {
+        y[i * 10 + (i % 10)] = 1.0f;  // Cycle through classes
+    }
 
     /// -----------------------------
     /// 2. Base Model
     /// -----------------------------
-    Sequential<float> model;
 
-    model.EmplaceNamed<LinearLayer<float>>("layer1", 2, 8, InitType::HeUniform);
-    model.EmplaceNamed<LeakyReLULayer<float>>("leakyReLU");
-    model.EmplaceNamed<LinearLayer<float>>("layer2", 8, 1, InitType::HeUniform);
+    Sequential<float> model;
+    model.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer1", 1, 32, 3, 3);
+    model.EmplaceNamed<ReLULayer<float>>("reLULayer1");
+    model.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer1", 2, 2);
+    model.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer2", 32, 64, 3, 3);
+    model.EmplaceNamed<ReLULayer<float>>("reLULayer2");
+    model.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer2", 2, 2);
+    model.EmplaceNamed<FlattenLayer<float>>("flattenLayer");
+    model.EmplaceNamed<LinearLayer<float>>("linearLayer1", 1600, 128);
+    model.EmplaceNamed<ReLULayer<float>>("reLULayer3");
+    model.EmplaceNamed<LinearLayer<float>>("linearLayer2", 128, 10);
+    model.EmplaceNamed<SoftmaxLayer<float>>("softmaxLayer", 1);
 
     Checkpoint::Save(model, "../../models/base_model.ckpt");
 
     /// Model A (Test Continuous)
     Sequential<float> modelA;
-    modelA.EmplaceNamed<LinearLayer<float>>("layer1", 2, 8, InitType::HeUniform);
-    modelA.EmplaceNamed<LeakyReLULayer<float>>("leakyReLU");
-    modelA.EmplaceNamed<LinearLayer<float>>("layer2", 8, 1, InitType::HeUniform);
+    modelA.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer1", 1, 32, 3, 3);
+    modelA.EmplaceNamed<ReLULayer<float>>("reLULayer1");
+    modelA.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer1", 2, 2);
+    modelA.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer2", 32, 64, 3, 3);
+    modelA.EmplaceNamed<ReLULayer<float>>("reLULayer2");
+    modelA.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer2", 2, 2);
+    modelA.EmplaceNamed<FlattenLayer<float>>("flattenLayer");
+    modelA.EmplaceNamed<LinearLayer<float>>("linearLayer1", 1600, 128);
+    modelA.EmplaceNamed<ReLULayer<float>>("reLULayer3");
+    modelA.EmplaceNamed<LinearLayer<float>>("linearLayer2", 128, 10);
+    modelA.EmplaceNamed<SoftmaxLayer<float>>("softmaxLayer", 1);
 
     Checkpoint::Load(modelA, "../../models/base_model.ckpt");
 
@@ -72,57 +76,67 @@ void TestXOR() {
     auto paramsA = modelA.GetParameters();
     auto namedParamsA = modelA.GetNamedParameters();
 
-    std::cout << "Params at Beginning (Model A)" << std::endl;
-    for (auto& [name, p] : namedParamsA) {
-        std::cout << "Name: " << name << std::endl;
-        std::cout << "Values: " << std::endl;
+    SGDMomentum optA{ paramsA, 10.f, 0.1f };
 
-        auto& tensor = p.get().Data();
-        auto size = tensor.NumElements();
+    StepLR<float> schedulerA{ optA, 200, .99f };
 
-        for (size_t i = 0; i < size; ++i) {
-            std::cout << tensor[i] << " ";
-
-            if (i == size - 1) {
-                std::cout << std::endl;
-            }
-        }
-    }
-
-    SGDMomentum optA{ paramsA, 0.1f, 0.1f };
-
-    StepLR<float> schedulerA{ optA, 100, .99f };
+    CELayer<float> lossLayerA;
 
     /// -----------------------------
     /// 3. Training loop
     /// -----------------------------
-    Trainer<float> trainerA{ modelA, optA,
-        [&](const auto& pred, const auto& target) {
-            return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-        }
-    };
+    Trainer<float> trainerA{ modelA, optA, lossLayerA};
 
     trainerA.SetScheduler(schedulerA, SchedulerStepMode::Epoch);
 
-    trainerA.AddMetric("Accuracy", [](const TensorCore::Tensor<float>& pred, const TensorCore::Tensor<float>& target) -> float {
-        size_t correct = 0;
-        size_t size = pred.NumElements();
+    trainerA.AddMetric("Accuracy",
+        [](const TensorCore::Tensor<float>& pred,
+            const TensorCore::Tensor<float>& target) -> float {
 
-        for (size_t i = 0; i < size; ++i) {
-            int predict = (pred[i] > 0) ? 1 : 0;
+                size_t batchSize = pred.Dims()[0];
+                size_t numClasses = pred.Dims()[1];
 
-            if (predict == static_cast<int>(target[i])) {
-                correct++;
-            }
-        }
+                size_t correct = 0;
 
-        return static_cast<float>(correct) / size;
+                for (size_t batch = 0; batch < batchSize; ++batch) {
+
+                    size_t predictedClass = 0;
+                    size_t targetClass = 0;
+
+                    float maxPred = pred[batch * numClasses];
+                    float maxTarget = target[batch * numClasses];
+
+                    for (size_t cls = 1; cls < numClasses; ++cls) {
+
+                        float predValue = pred[batch * numClasses + cls];
+                        float targetValue = target[batch * numClasses + cls];
+
+                        if (predValue > maxPred) {
+                            maxPred = predValue;
+                            predictedClass = cls;
+                        }
+
+                        if (targetValue > maxTarget) {
+                            maxTarget = targetValue;
+                            targetClass = cls;
+                        }
+                    }
+
+                    if (predictedClass == targetClass) {
+                        ++correct;
+                    }
+                }
+
+                return static_cast<float>(correct) /
+                    static_cast<float>(batchSize);
         });
+
+    trainerA.SetBestMetricTracking("Accuracy", MetricMode::Max);
 
     trainerA.OnEpochEnd =
         [](const EpochStats<float>& stats) {
 
-        if (stats.epoch % 50 == 0) {
+        if (stats.epoch % 2 == 0) {
             std::cout
                 << "Epoch " << stats.epoch
                 << " | Train Loss: " << stats.trainLoss
@@ -141,35 +155,25 @@ void TestXOR() {
 
             std::cout << std::endl;
         }
-        };
-
-    trainerA.Fit(x, y, x, y, 1000, 4);
-
-    std::cout << std::endl;
-    std::cout << "Params at End (Model A)" << std::endl;
-    for (auto& [name, p] : namedParamsA) {
-        std::cout << "Name: " << name << std::endl;
-        std::cout << "Values: " << std::endl;
-
-        auto& tensor = p.get().Data();
-        auto size = tensor.NumElements();
-
-        for (size_t i = 0; i < size; ++i) {
-            std::cout << tensor[i] << " ";
-
-            if (i == size - 1) {
-                std::cout << std::endl;
-            }
-        }
-    }
+     };
+    
+    trainerA.Fit(x, y, x, y, 10, 4);
 
     std::cout << std::endl;
 
     /// Model B (Pause/Resume)
     Sequential<float> modelB;
-    modelB.EmplaceNamed<LinearLayer<float>>("layer1", 2, 8, InitType::HeUniform);
-    modelB.EmplaceNamed<LeakyReLULayer<float>>("leakyReLU");
-    modelB.EmplaceNamed<LinearLayer<float>>("layer2", 8, 1, InitType::HeUniform);
+    modelB.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer1", 1, 32, 3, 3);
+    modelB.EmplaceNamed<ReLULayer<float>>("reLULayer1");
+    modelB.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer1", 2, 2);
+    modelB.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer2", 32, 64, 3, 3);
+    modelB.EmplaceNamed<ReLULayer<float>>("reLULayer2");
+    modelB.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer2", 2, 2);
+    modelB.EmplaceNamed<FlattenLayer<float>>("flattenLayer");
+    modelB.EmplaceNamed<LinearLayer<float>>("linearLayer1", 1600, 128);
+    modelB.EmplaceNamed<ReLULayer<float>>("reLULayer3");
+    modelB.EmplaceNamed<LinearLayer<float>>("linearLayer2", 128, 10);
+    modelB.EmplaceNamed<SoftmaxLayer<float>>("softmaxLayer", 1);
 
     Checkpoint::Load(modelB, "../../models/base_model.ckpt");
 
@@ -177,57 +181,67 @@ void TestXOR() {
     auto paramsB = modelB.GetParameters();
     auto namedParamsB = modelB.GetNamedParameters();
 
-    std::cout << "Params at Beginning (Model B)" << std::endl;
-    for (auto& [name, p] : namedParamsB) {
-        std::cout << "Name: " << name << std::endl;
-        std::cout << "Values: " << std::endl;
+    SGDMomentum optB{ paramsB, 10.0f, 0.1f };
 
-        auto& tensor = p.get().Data();
-        auto size = tensor.NumElements();
-
-        for (size_t i = 0; i < size; ++i) {
-            std::cout << tensor[i] << " ";
-
-            if (i == size - 1) {
-                std::cout << std::endl;
-            }
-        }
-    }
-
-    SGDMomentum optB{ paramsB, 0.1f, 0.1f };
-
-    StepLR<float> schedulerB{ optB, 100, .99f };
+    StepLR<float> schedulerB{ optB, 2, .99f };
+    
+    CELayer<float> lossLayerB;
 
     /// -----------------------------
     /// 3. Training loop
     /// -----------------------------
-    Trainer<float> trainerB{ modelB, optB,
-        [&](const auto& pred, const auto& target) {
-            return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-        }
-    };
+    Trainer<float> trainerB{ modelB, optB, lossLayerB };
 
     trainerB.SetScheduler(schedulerB, SchedulerStepMode::Epoch);
 
-    trainerB.AddMetric("Accuracy", [](const TensorCore::Tensor<float>& pred, const TensorCore::Tensor<float>& target) -> float {
-        size_t correct = 0;
-        size_t size = pred.NumElements();
+    trainerB.AddMetric("Accuracy",
+        [](const TensorCore::Tensor<float>& pred,
+            const TensorCore::Tensor<float>& target) -> float {
 
-        for (size_t i = 0; i < size; ++i) {
-            int predict = (pred[i] > 0) ? 1 : 0;
+                size_t batchSize = pred.Dims()[0];
+                size_t numClasses = pred.Dims()[1];
 
-            if (predict == static_cast<int>(target[i])) {
-                correct++;
-            }
-        }
+                size_t correct = 0;
 
-        return static_cast<float>(correct) / size;
+                for (size_t batch = 0; batch < batchSize; ++batch) {
+
+                    size_t predictedClass = 0;
+                    size_t targetClass = 0;
+
+                    float maxPred = pred[batch * numClasses];
+                    float maxTarget = target[batch * numClasses];
+
+                    for (size_t cls = 1; cls < numClasses; ++cls) {
+
+                        float predValue = pred[batch * numClasses + cls];
+                        float targetValue = target[batch * numClasses + cls];
+
+                        if (predValue > maxPred) {
+                            maxPred = predValue;
+                            predictedClass = cls;
+                        }
+
+                        if (targetValue > maxTarget) {
+                            maxTarget = targetValue;
+                            targetClass = cls;
+                        }
+                    }
+
+                    if (predictedClass == targetClass) {
+                        ++correct;
+                    }
+                }
+
+                return static_cast<float>(correct) /
+                    static_cast<float>(batchSize);
         });
+
+    trainerB.SetBestMetricTracking("Accuracy", MetricMode::Max);
 
     trainerB.OnEpochEnd =
         [](const EpochStats<float>& stats) {
 
-        if (stats.epoch % 50 == 0) {
+        if (stats.epoch % 2 == 0) {
             std::cout
                 << "Epoch " << stats.epoch
                 << " | Train Loss: " << stats.trainLoss
@@ -249,7 +263,7 @@ void TestXOR() {
         }
         };
 
-    trainerB.Fit(x, y, x, y, 500, 4);
+    trainerB.Fit(x, y, x, y, 5, 4);
 
     TrainerState<float> stateB = trainerB.GetState();
 
@@ -257,48 +271,83 @@ void TestXOR() {
 
     /// Resume Model
     Sequential<float> modelC;
-    modelC.EmplaceNamed<LinearLayer<float>>("layer1", 2, 8, InitType::HeUniform);
-    modelC.EmplaceNamed<LeakyReLULayer<float>>("leakyReLU");
-    modelC.EmplaceNamed<LinearLayer<float>>("layer2", 8, 1, InitType::HeUniform);
+    modelC.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer1", 1, 32, 3, 3);
+    modelC.EmplaceNamed<ReLULayer<float>>("reLULayer1");
+    modelC.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer1", 2, 2);
+    modelC.EmplaceNamed<Conv2DLayer<float>>("conv2DLayer2", 32, 64, 3, 3);
+    modelC.EmplaceNamed<ReLULayer<float>>("reLULayer2");
+    modelC.EmplaceNamed<MaxPool2DLayer<float>>("maxPool2DLayer2", 2, 2);
+    modelC.EmplaceNamed<FlattenLayer<float>>("flattenLayer");
+    modelC.EmplaceNamed<LinearLayer<float>>("linearLayer1", 1600, 128);
+    modelC.EmplaceNamed<ReLULayer<float>>("reLULayer3");
+    modelC.EmplaceNamed<LinearLayer<float>>("linearLayer2", 128, 10);
+    modelC.EmplaceNamed<SoftmaxLayer<float>>("softmaxLayer", 1);
 
     /// Collect parameters
     auto paramsC = modelC.GetParameters();
     auto namedParamsC = modelC.GetNamedParameters();
 
-    SGDMomentum optC{ paramsC, 0.1f, 0.1f };
+    SGDMomentum optC{ paramsC, 10.0f, 0.1f };
 
-    StepLR<float> schedulerC{ optC, 100, .99f };
+    StepLR<float> schedulerC{ optC, 2, .99f };
+
+    CELayer<float> lossLayerC;
 
     /// -----------------------------
     /// 3. Training loop
     /// -----------------------------
-    Trainer<float> trainerC{ modelC, optC,
-        [&](const auto& pred, const auto& target) {
-            return BinaryCrossEntropyWithLogits(pred, target, Reduction::Mean);
-        }
-    };
+    Trainer<float> trainerC{ modelC, optC, lossLayerC };
 
     trainerC.SetScheduler(schedulerC, SchedulerStepMode::Epoch);
 
-    trainerC.AddMetric("Accuracy", [](const TensorCore::Tensor<float>& pred, const TensorCore::Tensor<float>& target) -> float {
-        size_t correct = 0;
-        size_t size = pred.NumElements();
+    trainerC.AddMetric("Accuracy",
+        [](const TensorCore::Tensor<float>& pred,
+            const TensorCore::Tensor<float>& target) -> float {
 
-        for (size_t i = 0; i < size; ++i) {
-            int predict = (pred[i] > 0) ? 1 : 0;
+                size_t batchSize = pred.Dims()[0];
+                size_t numClasses = pred.Dims()[1];
 
-            if (predict == static_cast<int>(target[i])) {
-                correct++;
-            }
-        }
+                size_t correct = 0;
 
-        return static_cast<float>(correct) / size;
+                for (size_t batch = 0; batch < batchSize; ++batch) {
+
+                    size_t predictedClass = 0;
+                    size_t targetClass = 0;
+
+                    float maxPred = pred[batch * numClasses];
+                    float maxTarget = target[batch * numClasses];
+
+                    for (size_t cls = 1; cls < numClasses; ++cls) {
+
+                        float predValue = pred[batch * numClasses + cls];
+                        float targetValue = target[batch * numClasses + cls];
+
+                        if (predValue > maxPred) {
+                            maxPred = predValue;
+                            predictedClass = cls;
+                        }
+
+                        if (targetValue > maxTarget) {
+                            maxTarget = targetValue;
+                            targetClass = cls;
+                        }
+                    }
+
+                    if (predictedClass == targetClass) {
+                        ++correct;
+                    }
+                }
+
+                return static_cast<float>(correct) /
+                    static_cast<float>(batchSize);
         });
+
+    trainerC.SetBestMetricTracking("Accuracy", MetricMode::Max);
 
     trainerC.OnEpochEnd =
         [](const EpochStats<float>& stats) {
 
-        if (stats.epoch % 50 == 0) {
+        if (stats.epoch % 2 == 0) {
             std::cout
                 << "Epoch " << stats.epoch
                 << " | Train Loss: " << stats.trainLoss
@@ -325,29 +374,11 @@ void TestXOR() {
     Checkpoint::Load(modelC, "../../models/saved_model.ckpt", &optC, &schedulerC, &stateC);
     trainerC.LoadState(stateC);
 
-    trainerC.Fit(x, y, x, y, 500, 4);
-
-    std::cout << std::endl;
-    std::cout << "Params at End (Model B)" << std::endl;
-    for (auto& [name, p] : namedParamsC) {
-        std::cout << "Name: " << name << std::endl;
-        std::cout << "Values: " << std::endl;
-
-        auto& tensor = p.get().Data();
-        auto size = tensor.NumElements();
-
-        for (size_t i = 0; i < size; ++i) {
-            std::cout << tensor[i] << " ";
-
-            if (i == size - 1) {
-                std::cout << std::endl;
-            }
-        }
-    }
+    trainerC.Fit(x, y, x, y, 5, 4);
 }
 
 int main() {
-    TestXOR();
+    TestMNIST();
 
     return 0;
 }

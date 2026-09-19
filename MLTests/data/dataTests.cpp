@@ -10,8 +10,8 @@ using namespace MLCore::TensorCore;
 TEST_SUITE("Data Tests") {
 	TEST_CASE("Tensor Dataset Tests") {
 		SUBCASE("Tensor dataset constructor") {
-			auto input = Tensor<float>::Custom({ 2, 3 }, 3.0f);
-			auto target = Tensor<float>::Ones({ 2, 3 });
+			auto input = Custom({ 2, 3 }, 3.0f);
+			auto target = Ones<float>({ 2, 3 });
 
 			TensorDataset dataset{ input, target };
 
@@ -19,8 +19,8 @@ TEST_SUITE("Data Tests") {
 		}
 
 		SUBCASE("GetItem correctly splits input and target batches") {
-			auto inputs = Tensor<float>::Custom({ 2, 3 }, 3.0f);
-			auto targets = Tensor<float>::Ones({ 2, 1 });
+			auto inputs = Custom({ 2, 3 }, 3.0f);
+			auto targets = Ones<float>({ 2, 1 });
 
 			TensorDataset dataset{ inputs, targets };
 
@@ -42,8 +42,8 @@ TEST_SUITE("Data Tests") {
 		}
 
 		SUBCASE("GetItem throws on out of bounds index") {
-			auto inputs = Tensor<float>::Custom({ 2, 3 }, 4.0f);
-			auto targets = Tensor<float>::Zeros({ 2, 1 });
+			auto inputs = Custom({ 2, 3 }, 4.0f);
+			auto targets = Zeros<float>({ 2, 1 });
 
 			TensorDataset dataset{ inputs, targets };
 
@@ -53,8 +53,8 @@ TEST_SUITE("Data Tests") {
 
 	TEST_CASE("Data Loader Tests") {
 		SUBCASE("Data Loader Constructor") {
-			auto inputs = Tensor<float>::Custom({ 2, 3 }, 6.0f);
-			auto targets = Tensor<float>::Ones({ 2, 1 });
+			auto inputs = Custom({ 2, 3 }, 6.0f);
+			auto targets = Ones<float>({ 2, 1 });
 
 			TensorDataset dataset{ inputs, targets };
 			DataLoader loader{ dataset, 1 };
@@ -63,8 +63,8 @@ TEST_SUITE("Data Tests") {
 		}
 
 		SUBCASE("Each iteration in the Data Loader splits by batch size") {
-			auto inputs = Tensor<float>::Custom({ 10, 3 }, 4.0f);
-			auto targets = Tensor<float>::Ones({ 10, 1 });
+			auto inputs = Custom({ 10, 3 }, 4.0f);
+			auto targets = Ones<float>({ 10, 1 });
 
 			TensorDataset dataset{ inputs, targets };
 			DataLoader loader{ dataset, 4 };

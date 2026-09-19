@@ -1,4 +1,4 @@
- /// sequential.inl
+/// sequential.inl
 #include <utility>
 #include <type_traits>
 

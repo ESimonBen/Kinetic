@@ -69,18 +69,18 @@ namespace MLCore::Operations {
 					for (size_t ol = 0; ol < outputLength; ++ol) {
 						T sum = static_cast<T>(0);
 
-						for (size_t ic = 0; ic < inputChannels; ++ic) {
-							for (size_t kl = 0; kl < kernelLength; ++kl) {
-								const int inputPos = static_cast<int>(ol * stride) + static_cast<int>(kl * dilation) - static_cast<int>(padding);
+						for (size_t kl = 0; kl < kernelLength; ++kl) {
+							const int inputPos = static_cast<int>(ol * stride) + static_cast<int>(kl * dilation) - static_cast<int>(padding);
 
-								if (inputPos < 0 || inputPos >= static_cast<int>(inputLength)) {
-									continue;
-								}
+							if (inputPos < 0 || inputPos >= static_cast<int>(inputLength)) {
+								continue;
+							}
 
-								const size_t inputIndex = (n * inputChannels + ic) * inputLength + static_cast<size_t>(inputPos);
-								const size_t kernelIndex = (oc * inputChannels + ic) * kernelLength + kl;
+							const size_t inputBase = (n * inputChannels) * inputLength + static_cast<size_t>(inputPos);
+							const size_t kernelBase = (oc * inputChannels) * kernelLength + kl;
 
-								sum += inputData[inputIndex] * kernelData[kernelIndex];
+							for (size_t ic = 0; ic < inputChannels; ++ic) {
+								sum += inputData[inputBase + ic * inputLength] * kernelData[kernelBase + ic * kernelLength];
 							}
 						}
 
@@ -101,18 +101,18 @@ namespace MLCore::Operations {
 					for (size_t ol = 0; ol < outputLength; ++ol) {
 						T sum = static_cast<T>(0);
 
-						for (size_t ic = 0; ic < inputChannels; ++ic) {
-							for (size_t kl = 0; kl < kernelLength; ++kl) {
-								const int inputPos = static_cast<int>(ol * stride) + static_cast<int>(kl * dilation) - static_cast<int>(padding);
+						for (size_t kl = 0; kl < kernelLength; ++kl) {
+							const int inputPos = static_cast<int>(ol * stride) + static_cast<int>(kl * dilation) - static_cast<int>(padding);
 
-								if (inputPos < 0 || inputPos >= static_cast<int>(inputLength)) {
-									continue;
-								}
+							if (inputPos < 0 || inputPos >= static_cast<int>(inputLength)) {
+								continue;
+							}
 
-								const size_t inputIndex = (n * inputChannels + ic) * inputLength + static_cast<size_t>(inputPos);
-								const size_t kernelIndex = (oc * inputChannels + ic) * kernelLength + kl;
+							const size_t inputBase = (n * inputChannels) * inputLength + static_cast<size_t>(inputPos);
+							const size_t kernelBase = (oc * inputChannels) * kernelLength + kl;
 
-								sum += input[inputIndex] * kernel[kernelIndex];
+							for (size_t ic = 0; ic < inputChannels; ++ic) {
+								sum += input[inputBase + ic * inputLength] * kernel[kernelBase + ic * kernelLength];
 							}
 						}
 
@@ -199,20 +199,22 @@ namespace MLCore::Operations {
 						for (size_t ow = 0; ow < outputWidth; ++ow) {
 							T sum = static_cast<T>(0);
 
-							for (size_t ic = 0; ic < inputChannels; ++ic) {
-								for (size_t kh = 0; kh < kernelHeight; ++kh) {
-									for (size_t kw = 0; kw < kernelWidth; ++kw) {
-										const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
-										const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
+							for (size_t kh = 0; kh < kernelHeight; ++kh) {
+								for (size_t kw = 0; kw < kernelWidth; ++kw) {
+									const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
+									const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
 
-										if (inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
-											continue;
-										}
+									if (inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
+										continue;
+									}
 
-										const size_t inputIndex = ((n * inputChannels + ic) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
-										const size_t kernelIndex = ((oc * inputChannels + ic) * kernelHeight + kh) * kernelWidth + kw;
+									const size_t inputBase = ((n * inputChannels) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
+									const size_t kernelBase = ((oc * inputChannels) * kernelHeight + kh) * kernelWidth + kw;
+									const size_t inputChannelStride = inputHeight * inputWidth;
+									const size_t kernelChannelStride = kernelHeight * kernelWidth;
 
-										sum += inputData[inputIndex] * kernelData[kernelIndex];
+									for (size_t ic = 0; ic < inputChannels; ++ic) {
+										sum += inputData[inputBase + ic * inputChannelStride] * kernelData[kernelBase + ic * kernelChannelStride];
 									}
 								}
 							}
@@ -235,20 +237,22 @@ namespace MLCore::Operations {
 						for (size_t ow = 0; ow < outputWidth; ++ow) {
 							T sum = static_cast<T>(0);
 
-							for (size_t ic = 0; ic < inputChannels; ++ic) {
-								for (size_t kh = 0; kh < kernelHeight; ++kh) {
-									for (size_t kw = 0; kw < kernelWidth; ++kw) {
-										const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
-										const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
+							for (size_t kh = 0; kh < kernelHeight; ++kh) {
+								for (size_t kw = 0; kw < kernelWidth; ++kw) {
+									const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
+									const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
 
-										if (inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
-											continue;
-										}
+									if (inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
+										continue;
+									}
 
-										const size_t inputIndex = ((n * inputChannels + ic) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
-										const size_t kernelIndex = ((oc * inputChannels + ic) * kernelHeight + kh) * kernelWidth + kw;
+									const size_t inputBase = ((n * inputChannels) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
+									const size_t kernelBase = ((oc * inputChannels) * kernelHeight + kh) * kernelWidth + kw;
+									const size_t inputChannelStride = inputHeight * inputWidth;
+									const size_t kernelChannelStride = kernelHeight * kernelWidth;
 
-										sum += input[inputIndex] * kernel[kernelIndex];
+									for (size_t ic = 0; ic < inputChannels; ++ic) {
+										sum += input[inputBase + ic * inputChannelStride] * kernel[kernelBase + ic * kernelChannelStride];
 									}
 								}
 							}
@@ -340,23 +344,26 @@ namespace MLCore::Operations {
 							for (size_t ow = 0; ow < outputWidth; ++ow) {
 								T sum = static_cast<T>(0);
 
-								for (size_t ic = 0; ic < inputChannels; ++ic) {
-									for (size_t kd = 0; kd < kernelDepth; ++kd) {
-										for (size_t kh = 0; kh < kernelHeight; ++kh) {
-											for (size_t kw = 0; kw < kernelWidth; ++kw) {
-												const int inputDepthPos = static_cast<int>(od * strideD) + static_cast<int>(kd * dilationD) - static_cast<int>(paddingD);
-												const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
-												const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
+								for (size_t kd = 0; kd < kernelDepth; ++kd) {
+									for (size_t kh = 0; kh < kernelHeight; ++kh) {
+										for (size_t kw = 0; kw < kernelWidth; ++kw) {
+											const int inputDepthPos = static_cast<int>(od * strideD) + static_cast<int>(kd * dilationD) - static_cast<int>(paddingD);
+											const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
+											const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
 
-												if (inputDepthPos < 0 || inputDepthPos >= static_cast<int>(inputDepth) || inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
-													continue;
-												}
-
-												const size_t inputIndex = (((n * inputChannels + ic) * inputDepth + static_cast<size_t>(inputDepthPos)) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
-												const size_t kernelIndex = (((oc * inputChannels + ic) * kernelDepth + kd) * kernelHeight + kh) * kernelWidth + kw;
-
-												sum += inputData[inputIndex] * kernelData[kernelIndex];
+											if (inputDepthPos < 0 || inputDepthPos >= static_cast<int>(inputDepth) || inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
+												continue;
 											}
+
+											const size_t inputBase = (((n * inputChannels) * inputDepth + static_cast<size_t>(inputDepthPos)) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
+											const size_t kernelBase = (((oc * inputChannels) * kernelDepth + kd) * kernelHeight + kh) * kernelWidth + kw;
+											const size_t inputChannelStride = inputDepth * inputHeight * inputWidth;
+											const size_t kernelChannelStride = kernelDepth * kernelHeight * kernelWidth;
+
+											for (size_t ic = 0; ic < inputChannels; ++ic) {
+												sum += inputData[inputBase + ic * inputChannelStride] * kernelData[kernelBase + ic * kernelChannelStride];
+											}
+
 										}
 									}
 								}
@@ -381,23 +388,26 @@ namespace MLCore::Operations {
 							for (size_t ow = 0; ow < outputWidth; ++ow) {
 								T sum = static_cast<T>(0);
 
-								for (size_t ic = 0; ic < inputChannels; ++ic) {
-									for (size_t kd = 0; kd < kernelDepth; ++kd) {
-										for (size_t kh = 0; kh < kernelHeight; ++kh) {
-											for (size_t kw = 0; kw < kernelWidth; ++kw) {
-												const int inputDepthPos = static_cast<int>(od * strideD) + static_cast<int>(kd * dilationD) - static_cast<int>(paddingD);
-												const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
-												const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
+								for (size_t kd = 0; kd < kernelDepth; ++kd) {
+									for (size_t kh = 0; kh < kernelHeight; ++kh) {
+										for (size_t kw = 0; kw < kernelWidth; ++kw) {
+											const int inputDepthPos = static_cast<int>(od * strideD) + static_cast<int>(kd * dilationD) - static_cast<int>(paddingD);
+											const int inputRow = static_cast<int>(oh * strideH) + static_cast<int>(kh * dilationH) - static_cast<int>(paddingH);
+											const int inputCol = static_cast<int>(ow * strideW) + static_cast<int>(kw * dilationW) - static_cast<int>(paddingW);
 
-												if (inputDepthPos < 0 || inputDepthPos >= static_cast<int>(inputDepth) || inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
-													continue;
-												}
-
-												const size_t inputIndex = (((n * inputChannels + ic) * inputDepth + static_cast<size_t>(inputDepthPos)) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
-												const size_t kernelIndex = (((oc * inputChannels + ic) * kernelDepth + kd) * kernelHeight + kh) * kernelWidth + kw;
-
-												sum += input[inputIndex] * kernel[kernelIndex];
+											if (inputDepthPos < 0 || inputDepthPos >= static_cast<int>(inputDepth) || inputRow < 0 || inputRow >= static_cast<int>(inputHeight) || inputCol < 0 || inputCol >= static_cast<int>(inputWidth)) {
+												continue;
 											}
+
+											const size_t inputBase = (((n * inputChannels) * inputDepth + static_cast<size_t>(inputDepthPos)) * inputHeight + static_cast<size_t>(inputRow)) * inputWidth + static_cast<size_t>(inputCol);
+											const size_t kernelBase = (((oc * inputChannels) * kernelDepth + kd) * kernelHeight + kh) * kernelWidth + kw;
+											const size_t inputChannelStride = inputDepth * inputHeight * inputWidth;
+											const size_t kernelChannelStride = kernelDepth * kernelHeight * kernelWidth;
+
+											for (size_t ic = 0; ic < inputChannels; ++ic) {
+												sum += input[inputBase + ic * inputChannelStride] * kernel[kernelBase + ic * kernelChannelStride];
+											}
+
 										}
 									}
 								}

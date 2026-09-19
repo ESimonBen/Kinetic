@@ -19,7 +19,7 @@ TEST_SUITE("Convolutional Operation Tests") {
             kernel[0] = 1.0f;
             kernel[1] = 0.0f;
 
-            auto bias = Tensor<float>::Zeros({ 1 });
+            auto bias = Zeros<float>({ 1 });
 
             auto output = Conv1D(input, kernel, &bias);
 
@@ -34,8 +34,8 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[0] = 3;
             input[1] = 4;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1 }, 2.0f);
-            auto bias = Tensor<float>::Custom({ 1 }, 5.0f);
+            auto kernel = Custom({ 1, 1, 1 }, 2.0f);
+            auto bias = Custom({ 1 }, 5.0f);
 
             auto output = Conv1D(input, kernel, &bias);
 
@@ -50,7 +50,7 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[0] = 2;
             input[1] = 3;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1 }, 2.0f);
+            auto kernel = Custom({ 1, 1, 1 }, 2.0f);
 
             auto output = Conv1D(input, kernel);
 
@@ -89,8 +89,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv1D stride changes output dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 4 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2 });
+            auto input = Ones<float>({ 1, 1, 4 });
+            auto kernel = Ones<float>({ 1, 1, 2 });
 
             auto output = Conv1D<float>(input, kernel, nullptr, 2);
 
@@ -102,8 +102,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv1D padding correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 2 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 3 });
+            auto input = Ones<float>({ 1, 1, 2 });
+            auto kernel = Ones<float>({ 1, 1, 3 });
 
             auto output = Conv1D<float>(input, kernel, nullptr, 1, 1);
 
@@ -115,8 +115,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv1D dilation correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 5 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2 });
+            auto input = Ones<float>({ 1, 1, 5 });
+            auto kernel = Ones<float>({ 1, 1, 2 });
 
             auto output = Conv1D<float>(input, kernel, nullptr, 1, 0, 2);
 
@@ -169,7 +169,7 @@ TEST_SUITE("Convolutional Operation Tests") {
             kernel[2] = 0.0f;
             kernel[3] = 1.0f;
 
-            auto bias = Tensor<float>::Zeros({ 1 });
+            auto bias = Zeros<float>({ 1 });
 
             auto output = Conv2D(input, kernel, &bias);
 
@@ -188,8 +188,8 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[2] = 3;
             input[3] = 4;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1 }, 2.0f);
-            auto bias = Tensor<float>::Custom({ 1 }, 5.0f);
+            auto kernel = Custom({ 1, 1, 1, 1 }, 2.0f);
+            auto bias = Custom({ 1 }, 5.0f);
 
             auto output = Conv2D(input, kernel, &bias);
 
@@ -208,7 +208,7 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[2] = 3;
             input[3] = 4;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1 }, 2.0f);
+            auto kernel = Custom({ 1, 1, 1, 1 }, 2.0f);
 
             auto output = Conv2D(input, kernel);
 
@@ -258,8 +258,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv2D stride changes output dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 4, 4 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2 });
+            auto input = Ones<float>({ 1, 1, 4, 4 });
+            auto kernel = Ones<float>({ 1, 1, 2, 2 });
 
             auto output = Conv2D<float>(input, kernel, nullptr, 2, 2);
 
@@ -271,8 +271,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv2D padding correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 2, 2 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 3, 3 });
+            auto input = Ones<float>({ 1, 1, 2, 2 });
+            auto kernel = Ones<float>({ 1, 1, 3, 3 });
 
             auto output = Conv2D<float>(input, kernel, nullptr, 1, 1, 1, 1);
 
@@ -284,8 +284,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv2D dilation correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 5, 5 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2 });
+            auto input = Ones<float>({ 1, 1, 5, 5 });
+            auto kernel = Ones<float>({ 1, 1, 2, 2 });
 
             auto output = Conv2D<float>(input, kernel, nullptr, 1, 1, 0, 0, 2, 2);
 
@@ -320,10 +320,10 @@ TEST_SUITE("Convolutional Operation Tests") {
 
     TEST_CASE("Conv3D") {
         SUBCASE("Conv3D Calculation") {
-            auto input = Tensor<float>::Ones({ 1, 1, 3, 3, 2 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2, 2 });
+            auto input = Ones<float>({ 1, 1, 3, 3, 2 });
+            auto kernel = Ones<float>({ 1, 1, 2, 2, 2 });
 
-            auto bias = Tensor<float>::Zeros({ 1 });
+            auto bias = Zeros<float>({ 1 });
 
             auto output = Conv3D(input, kernel, &bias);
 
@@ -345,8 +345,8 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[6] = 7;
             input[7] = 8;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1, 1 }, 2.0f);
-            auto bias = Tensor<float>::Custom({ 1 }, 5.0f);
+            auto kernel = Custom({ 1, 1, 1, 1, 1 }, 2.0f);
+            auto bias = Custom({ 1 }, 5.0f);
 
             auto output = Conv3D(input, kernel, &bias);
 
@@ -373,7 +373,7 @@ TEST_SUITE("Convolutional Operation Tests") {
             input[6] = 3;
             input[7] = 4;
 
-            auto kernel = Tensor<float>::Custom({ 1, 1, 1, 1, 1 }, 2.0f);
+            auto kernel = Custom({ 1, 1, 1, 1, 1 }, 2.0f);
 
             auto output = Conv3D(input, kernel);
 
@@ -427,8 +427,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv3D stride changes output dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 4, 4, 1 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
+            auto input = Ones<float>({ 1, 1, 4, 4, 1 });
+            auto kernel = Ones<float>({ 1, 1, 2, 2, 1 });
 
             auto output = Conv3D<float>(input, kernel, nullptr, 2, 2, 2);
 
@@ -440,8 +440,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv3D padding correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 3, 3, 1 });
+            auto input = Ones<float>({ 1, 1, 2, 2, 1 });
+            auto kernel = Ones<float>({ 1, 1, 3, 3, 1 });
 
             auto output = Conv3D<float>(input, kernel, nullptr, 1, 1, 1, 1, 1, 1);
 
@@ -462,8 +462,8 @@ TEST_SUITE("Convolutional Operation Tests") {
         }
 
         SUBCASE("Conv3D dilation correctly maintains dimensions") {
-            auto input = Tensor<float>::Ones({ 1, 1, 5, 5, 1 });
-            auto kernel = Tensor<float>::Ones({ 1, 1, 2, 2, 1 });
+            auto input = Ones<float>({ 1, 1, 5, 5, 1 });
+            auto kernel = Ones<float>({ 1, 1, 2, 2, 1 });
 
             auto output = Conv3D<float>(input, kernel, nullptr, 1, 1, 1, 0, 0, 0, 2, 2, 2);
 

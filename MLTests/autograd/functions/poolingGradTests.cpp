@@ -21,7 +21,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 6));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 6 });
+			auto gradient = Ones<float>({ 1, 1, 6 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -49,7 +49,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 3 });
+			auto gradient = Ones<float>({ 1, 1, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -77,7 +77,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 2, 3 });
+			auto gradient = Ones<float>({ 1, 2, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -111,7 +111,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 4));
 
-			auto gradient = Tensor<float>::Ones({1, 1, 4});
+			auto gradient = Ones<float>({1, 1, 4});
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -140,7 +140,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 5));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 5 });
+			auto gradient = Ones<float>({ 1, 1, 5 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -168,7 +168,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 4));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 4 });
+			auto gradient = Ones<float>({ 1, 1, 4 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -196,7 +196,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 4));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 4 });
+			auto gradient = Ones<float>({ 1, 1, 4 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -226,7 +226,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 4, 4));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 4, 4 });
+			auto gradient = Ones<float>({ 1, 1, 4, 4 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -264,7 +264,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto gradient = Ones<float>({ 1, 1, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -302,7 +302,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 2, 2, 2 });
+			auto gradient = Ones<float>({ 1, 2, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -356,7 +356,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 2, 2 });
+			auto gradient = Ones<float>({ 1, 1, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -387,7 +387,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 3, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 3, 3 });
+			auto gradient = Ones<float>({ 1, 1, 3, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -425,7 +425,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 3, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 3, 3 });
+			auto gradient = Ones<float>({ 1, 1, 3, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -453,7 +453,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 4, 4));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 4, 4 });
+			auto gradient = Ones<float>({ 1, 1, 4, 4 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -513,7 +513,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 2, 2, 2 });
+			auto gradient = Ones<float>({ 1, 1, 2, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -543,7 +543,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 1, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 1, 2, 2 });
+			auto gradient = Ones<float>({ 1, 1, 1, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -573,7 +573,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 2, 1, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 2, 1, 2, 2 });
+			auto gradient = Ones<float>({ 1, 2, 1, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -604,7 +604,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 1, 2, 2));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 1, 2, 2 });
+			auto gradient = Ones<float>({ 1, 1, 1, 2, 2 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -634,7 +634,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 1, 3, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 1, 3, 3 });
+			auto gradient = Ones<float>({ 1, 1, 1, 3, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -659,7 +659,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 3, 3));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 2, 3, 3 });
+			auto gradient = Ones<float>({ 1, 1, 2, 3, 3 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
@@ -685,7 +685,7 @@ TEST_SUITE("Pooling Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2, 4, 4));
 
-			auto gradient = Tensor<float>::Ones({ 1, 1, 2, 4, 4 });
+			auto gradient = Ones<float>({ 1, 1, 2, 4, 4 });
 			output.Backward(gradient);
 
 			auto grad = input.Grad();
