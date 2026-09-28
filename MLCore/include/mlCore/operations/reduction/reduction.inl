@@ -46,7 +46,7 @@ namespace MLCore::Operations {
 			throw std::runtime_error("ERROR: Mean: Tensor was empty");
 		}
 
-		TensorCore::Tensor<T> result = DivideScalar(SumAll(A), static_cast<T>(size), false);
+		TensorCore::Tensor<T> result = ScalarDivide(SumAll(A), static_cast<T>(size), false);
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);
@@ -202,7 +202,7 @@ namespace MLCore::Operations {
 
 		size_t axisSize = A.Dims()[axis];
 
-		TensorCore::Tensor<T> result = DivideScalar(AxisSum(A, axis, keepDims), static_cast<T>(axisSize), false);
+		TensorCore::Tensor<T> result = ScalarDivide(AxisSum(A, axis, keepDims), static_cast<T>(axisSize), false);
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);

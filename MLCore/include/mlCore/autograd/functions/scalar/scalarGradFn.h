@@ -19,7 +19,7 @@ namespace MLCore::AutoGrad {
 		AddScalarGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a);
 
 		/// <summary>
-		/// Performs the backward pass for an AddScalar operation by propagating the output gradient to the input if the input requires gradients.
+		/// Performs the backward pass for an ScalarAdd operation by propagating the output gradient to the input if the input requires gradients.
 		/// </summary>
 		/// <typeparam name="T">The element type of the tensors (e.g., float, double, int).</typeparam>
 		/// <param name="gradOutput">The gradient tensor received from the next operation (should match the input shape). This gradient is forwarded to the input.</param>

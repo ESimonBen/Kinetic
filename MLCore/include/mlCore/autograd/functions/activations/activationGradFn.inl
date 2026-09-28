@@ -4,12 +4,12 @@
 
 namespace MLCore::AutoGrad {
 	template <typename T>
-	ReLUGradFn<T>::ReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a)
+	inline ReLUGradFn<T>::ReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a)
 		: GradFn<T>(a)
 	{}
 	
 	template <typename T>
-	void ReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	inline void ReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		TensorCore::Tensor<T> input{ this->inputs[0] };
 
 		if (gradOutput.GetShape() != input.GetShape()) {
@@ -32,12 +32,12 @@ namespace MLCore::AutoGrad {
 	}
 	
 	template <typename T>
-	LeakyReLUGradFn<T>::LeakyReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T alpha)
+	inline LeakyReLUGradFn<T>::LeakyReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T alpha)
 		: GradFn<T>(a), alpha(alpha)
 	{}
 	
 	template <typename T>
-	void LeakyReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	inline void LeakyReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		TensorCore::Tensor<T> input{ this->inputs[0] };
 
 		if (gradOutput.GetShape() != input.GetShape()) {
@@ -59,14 +59,93 @@ namespace MLCore::AutoGrad {
 
 		input.Backward(gradInput);
 	}
+
+	template <typename T>
+	inline PReLUGradFn<T>::PReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> alpha)
+		: GradFn<T>({ a, alpha })
+	{}
+
+	template <typename T>
+	inline void PReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		TensorCore::Tensor<T> input{ this->inputs[0] };
+		TensorCore::Tensor<T> alpha{ this->inputs[1] };
+
+		if (gradOutput.GetShape() != input.GetShape()) {
+			throw std::runtime_error("Activation backward shape mismatch");
+		}
+
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+		size_t size = input.NumElements();
+		size_t alphaSize = alpha.NumElements();
+
+		if (input.RequiresGrad()) {
+			TensorCore::Tensor<T> gradInput{ input.GetShape(), input.GetAllocator() };
+
+			if (alphaSize == 1) {
+				T alpha_val = alpha[0];
+				for (size_t i = 0; i < size; ++i) {
+					gradInput[i] = (input[i] > static_cast<T>(0)) ? gradientOut[i] : alpha_val * gradientOut[i];
+				}
+			}
+			else {
+				size_t innerDimSize = 1;
+				for (size_t d = 2; d < input.Rank(); ++d) {
+					innerDimSize *= input.GetShape()[d];
+				}
+				size_t channelStride = innerDimSize;
+				size_t batchStride = alphaSize * channelStride;
+
+				for (size_t i = 0; i < size; ++i) {
+					size_t c = (i % batchStride) / channelStride;
+					gradInput[i] = (input[i] > static_cast<T>(0)) ? gradientOut[i] : alpha[c] * gradientOut[i];
+				}
+			}
+
+			input.Backward(gradInput);
+		}
+
+		if (alpha.RequiresGrad()) {
+			TensorCore::Tensor<T> gradAlpha{ alpha.GetShape(), alpha.GetAllocator() };
+
+			for (size_t c = 0; c < alphaSize; ++c) {
+				gradAlpha[c] = static_cast<T>(0);
+			}
+
+			if (alphaSize == 1) {
+				for (size_t i = 0; i < size; ++i) {
+					if (input[i] <= static_cast<T>(0)) {
+						gradAlpha[0] += input[i] * gradientOut[i];
+					}
+				}
+			}
+			else {
+				size_t innerDimSize = 1;
+				for (size_t d = 2; d < input.Rank(); ++d) {
+					innerDimSize *= input.GetShape()[d];
+				}
+				size_t channelStride = innerDimSize;
+				size_t batchStride = alphaSize * channelStride;
+
+				// Accumulate partial gradients for each specific channel
+				for (size_t i = 0; i < size; ++i) {
+					if (input[i] <= static_cast<T>(0)) {
+						size_t c = (i % batchStride) / channelStride;
+						gradAlpha[c] += input[i] * gradientOut[i];
+					}
+				}
+			}
+
+			alpha.Backward(gradAlpha);
+		}
+	}
 	
 	template <typename T>
-	SoftmaxGradFn<T>::SoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output)
+	inline SoftmaxGradFn<T>::SoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output)
 		: GradFn<T>(a), m_OutputImpl(output)
 	{}
 	
 	template <typename T>
-	void SoftmaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	inline void SoftmaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		static_assert(std::is_floating_point_v<T>, "Softmax requires floating point type");
 
 		TensorCore::Tensor<T> input{ this->inputs[0] };
@@ -96,19 +175,19 @@ namespace MLCore::AutoGrad {
 			sum += gradientOut[i] * output[i];
 		}
 
-		TensorCore::Tensor<T> gradInput = Operations::Multiply(output, Operations::SubtractScalar(gradientOut, sum, false));
+		TensorCore::Tensor<T> gradInput = Operations::Multiply(output, Operations::ScalarSubtract(gradientOut, sum, false));
 
 
 		input.Backward(gradInput);
 	}
 	
 	template <typename T>
-	AxisSoftmaxGradFn<T>::AxisSoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output, size_t axis)
+	inline AxisSoftmaxGradFn<T>::AxisSoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output, size_t axis)
 		: GradFn<T>(a), m_OutputImpl(output), m_Axis(axis)
 	{}
 	
 	template <typename T>
-	void AxisSoftmaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	inline void AxisSoftmaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		TensorCore::Tensor<T> input{ this->inputs[0] };
 
 		if (gradOutput.GetShape() != input.GetShape()) {

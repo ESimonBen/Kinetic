@@ -56,7 +56,7 @@ namespace MLCore::AutoGrad {
 
 		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
 
-		TensorCore::Tensor<T> gradInput = Operations::MultiplyScalar(gradientOut, m_Scalar);
+		TensorCore::Tensor<T> gradInput = Operations::ScalarMultiply(gradientOut, m_Scalar);
 
 		input.Backward(gradInput);
 	}
@@ -81,8 +81,8 @@ namespace MLCore::AutoGrad {
 		auto detachedInput = input.Detach();
 
 		TensorCore::Tensor<T> gradInput = (m_ScalarOnLeft) ?
-			Operations::Multiply(gradientOut, Operations::DivideScalar(Operations::Square(detachedInput), -m_Scalar, true))
-			: Operations::DivideScalar(gradientOut, m_Scalar, false);
+			Operations::Multiply(gradientOut, Operations::ScalarDivide(Operations::Square(detachedInput), -m_Scalar, true))
+			: Operations::ScalarDivide(gradientOut, m_Scalar, false);
 
 		input.Backward(gradInput);
 	}

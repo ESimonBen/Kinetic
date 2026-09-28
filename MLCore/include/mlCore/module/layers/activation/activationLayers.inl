@@ -26,6 +26,45 @@ namespace MLCore::NN {
 	}
 	
 	template <typename T>
+	inline PReLULayer<T>::PReLULayer(size_t numParams, T initVal)
+		: m_Alpha(Utils::Shape{ numParams }) {
+		m_Alpha.Data().Fill(initVal);
+	}
+	
+	template <typename T>
+	inline TensorCore::Tensor<T> PReLULayer<T>::Forward(const TensorCore::Tensor<T>& input) {
+		return Operations::PReLU(input, m_Alpha.Data());
+	}
+	
+	template <typename T>
+	inline void PReLULayer<T>::CollectParameters(std::vector<std::reference_wrapper<Parameter<T>>>& out) {
+		out.push_back(std::ref(m_Weight));
+	}
+	
+	template <typename T>
+	inline void PReLULayer<T>::CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const {
+		out.push_back(std::cref(m_Weight));
+	}
+	
+	template <typename T>
+	inline void PReLULayer<T>::CollectNamedParameters(const std::string& name, std::vector<NamedParameter<T>>& out) {
+		auto MakeName = [&](const std::string& suffix) {
+			return (name.empty()) ? suffix : name + "." + suffix;
+		};
+
+		out.emplace_back(MakeName("alpha"), std::ref(m_Alpha));
+	}
+	
+	template <typename T>
+	inline void PReLULayer<T>::CollectNamedParameters(const std::string& name, std::vector<ConstNamedParameter<T>>& out) const {
+		auto MakeName = [&](const std::string& suffix) {
+			return (name.empty()) ? suffix : name + "." + suffix;
+			};
+
+		out.emplace_back(MakeName("alpha"), std::cref(m_Alpha));
+	}
+	
+	template <typename T>
 	inline TensorCore::Tensor<T> TanhLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
 		return Operations::Tanh(input);
 	}

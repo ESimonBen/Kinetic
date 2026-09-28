@@ -59,7 +59,7 @@ namespace MLCore::TensorCore {
 	/// Retrieves the DataType associated with the template type T using DataTypeTraits, evaluated at compile time.
 	/// </summary>
 	/// <typeparam name="T">The type for which the corresponding DataType is obtained.</typeparam>
-	/// <returns>The DataType value provided by DataTypeTraits<T>::value (a compile-time constant).</returns>
+	/// <returns>The DataType value provided by DataTypeTraits::value (a compile-time constant).</returns>
 	template <typename T>
 	constexpr DataType ExpectedType() {
 		return DataTypeTraits<T>::value;

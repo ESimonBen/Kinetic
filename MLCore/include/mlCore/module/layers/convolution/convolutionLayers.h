@@ -30,12 +30,22 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 1D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
 
 	protected:
+		/// <summary>
+		/// Appends references to the layer's parameters (kernel and bias) into the provided output vector.
+		/// </summary>
+		/// <typeparam name="T">The numeric/data type used by the layer's parameters (e.g., float, double).</typeparam>
+		/// <param name="out">Output vector to which references to the layer's parameters will be appended. Each element is a std::reference_wrapper of a NN::Parameter; existing contents are preserved and new references are pushed to the back.</param>
 		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
 
-		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+		/// <summary>
+		/// Collects references to this Conv1DLayer's parameters (kernel and bias) and appends them to the provided output vector.
+		/// </summary>
+		/// <typeparam name="T">The numeric type used by the layer's parameters (for example, float or double).</typeparam>
+		/// <param name="out">A reference to a vector that will receive std::reference_wrappers around const NN::Parameter entries. The method appends references to the layer's kernel and bias parameters to this vector.</param>
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const;
 
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.
@@ -94,12 +104,12 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 2D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
 
 	protected:
 		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
 
-		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const;
 
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.
@@ -164,12 +174,12 @@ namespace MLCore::NN {
 		/// <typeparam name="T">The element type of the tensors (e.g., float or double) used for the input, kernel, bias, and output.</typeparam>
 		/// <param name="input">The input tensor to convolve. Supplied by const reference and must have a layout and element type compatible with this layer.</param>
 		/// <returns>A new TensorCore::Tensor containing the result of the 2D convolution. The method is const and does not modify the layer's stored parameters.</returns>
-		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input);
+		virtual TensorCore::Tensor<T> Forward(const TensorCore::Tensor<T>& input) override;
 
 	protected:
 		virtual void CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out);
 
-		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const;
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const;
 
 		/// <summary>
 		/// Appends the layer's named parameters (kernel and bias) to the given output vector, using the provided name as an optional prefix.

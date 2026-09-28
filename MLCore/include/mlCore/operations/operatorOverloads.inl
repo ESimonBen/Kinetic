@@ -24,17 +24,17 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator+(const TensorCore::Tensor<T>& Input, T Scalar) {
-		return AddScalar(Input, Scalar);
+		return ScalarAdd(Input, Scalar);
 	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator+(T Scalar, const TensorCore::Tensor<T>& Input) {
-		return AddScalar(Input, Scalar);
+		return ScalarAdd(Input, Scalar);
 	}
 	
 	template<typename T>
 	inline TensorCore::Tensor<T> operator++(TensorCore::Tensor<T>& Input) {
-		Input = AddScalar(Input, static_cast<T>(1));
+		Input = ScalarAdd(Input, static_cast<T>(1));
 		return Input;
 	}
 	
@@ -47,12 +47,12 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator-(const TensorCore::Tensor<T>& Input, T Scalar) {
-		return SubtractScalar(Input, Scalar, false);
+		return ScalarSubtract(Input, Scalar, false);
 	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator-(T Scalar, const TensorCore::Tensor<T>& Input) {
-		return SubtractScalar(Input, Scalar, true);
+		return ScalarSubtract(Input, Scalar, true);
 	}
 
 	template <typename T>
@@ -62,7 +62,7 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator--(TensorCore::Tensor<T>& Input) {
-		Input = SubtractScalar(Input, static_cast<T>(1), false);
+		Input = ScalarSubtract(Input, static_cast<T>(1), false);
 		return Input;
 	}
 
@@ -75,22 +75,22 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator*(const TensorCore::Tensor<T>& Input, T Scalar) {
-		return MultiplyScalar(Input, Scalar);
+		return ScalarMultiply(Input, Scalar);
 	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator*(T Scalar, const TensorCore::Tensor<T>& Input) {
-		return MultiplyScalar(Input, Scalar);
+		return ScalarMultiply(Input, Scalar);
 	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator/(const TensorCore::Tensor<T>& Input, T Scalar) {
-		return DivideScalar(Input, Scalar, false);
+		return ScalarDivide(Input, Scalar, false);
 	}
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> operator/(T Scalar, const TensorCore::Tensor<T>& Input) {
-		return DivideScalar(Input, Scalar, true);
+		return ScalarDivide(Input, Scalar, true);
 	}
 	
 	template<typename T>

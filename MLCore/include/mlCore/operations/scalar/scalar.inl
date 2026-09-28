@@ -7,7 +7,7 @@
 
 namespace MLCore::Operations {
 	template <typename T>
-	inline TensorCore::Tensor<T> AddScalar(const TensorCore::Tensor<T>& Input, const T Scalar) {
+	inline TensorCore::Tensor<T> ScalarAdd(const TensorCore::Tensor<T>& Input, const T Scalar) {
 		if (Input.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be null");
 		}
@@ -30,7 +30,7 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> SubtractScalar(const TensorCore::Tensor<T>& Input, const T Scalar, bool scalarOnLeft)  {
+	inline TensorCore::Tensor<T> ScalarSubtract(const TensorCore::Tensor<T>& Input, const T Scalar, bool scalarOnLeft)  {
 		if (Input.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be null");
 		}
@@ -53,7 +53,7 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> MultiplyScalar(const TensorCore::Tensor<T>& Input, const T Scalar)  {
+	inline TensorCore::Tensor<T> ScalarMultiply(const TensorCore::Tensor<T>& Input, const T Scalar)  {
 		if (Input.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be null");
 		}
@@ -76,7 +76,7 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> DivideScalar(const TensorCore::Tensor<T>& Input, const T Scalar, bool scalarOnLeft) {
+	inline TensorCore::Tensor<T> ScalarDivide(const TensorCore::Tensor<T>& Input, const T Scalar, bool scalarOnLeft) {
 		if (Input.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be null");
 		}

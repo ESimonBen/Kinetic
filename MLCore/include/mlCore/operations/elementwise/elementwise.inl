@@ -1,6 +1,7 @@
  /// elementwise.inl
 #include <cmath>
 #include <stdexcept>
+#include <mlCore/simd/dispatch.h>
 #include <mlCore/memory/allocatorPolicy.h>
 #include <mlCore/operations/scalar/scalar.h>
 #include <mlCore/operations/broadcast/broadcast.h>
@@ -34,9 +35,7 @@ namespace MLCore::Operations {
 			const T* bData = B.Data();
 			T* cData = C.Data();
 
-			for (size_t i = 0; i < size; ++i) {
-				cData[i] = aData[i] + bData[i];
-			}
+			SIMD::AddDispatch<T>(aData, bData, cData, size);
 		}
 		else {
 			for (size_t i = 0; i < size; ++i) {
@@ -89,9 +88,7 @@ namespace MLCore::Operations {
 			const T* bData = B.Data();
 			T* cData = C.Data();
 
-			for (size_t i = 0; i < size; ++i) {
-				cData[i] = aData[i] - bData[i];
-			}
+			SIMD::SubtractDispatch<T>(aData, bData, cData, size);
 		}
 		else {
 			for (size_t i = 0; i < size; ++i) {
@@ -144,9 +141,7 @@ namespace MLCore::Operations {
 			const T* bData = B.Data();
 			T* cData = C.Data();
 
-			for (size_t i = 0; i < size; ++i) {
-				cData[i] = aData[i] * bData[i];
-			}
+			SIMD::MultiplyDispatch<T>(aData, bData, cData, size);
 		}
 		else {
 			for (size_t i = 0; i < size; ++i) {
@@ -199,9 +194,7 @@ namespace MLCore::Operations {
 			const T* bData = B.Data();
 			T* cData = C.Data();
 
-			for (size_t i = 0; i < size; ++i) {
-				cData[i] = aData[i] / bData[i];
-			}
+			SIMD::DivideDispatch<T>(aData, bData, cData, size);
 		}
 		else {
 			for (size_t i = 0; i < size; ++i) {
@@ -515,7 +508,7 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> Negate(const TensorCore::Tensor<T>& A) {
-		return MultiplyScalar(A, static_cast<T>(-1));
+		return ScalarMultiply(A, static_cast<T>(-1));
 	}
 	
 	template <typename T>
@@ -525,6 +518,6 @@ namespace MLCore::Operations {
 	
 	template <typename T>
 	inline TensorCore::Tensor<T> Reciprocal(const TensorCore::Tensor<T>& A) {
-		return DivideScalar(A, static_cast<T>(1), true);
+		return ScalarDivide(A, static_cast<T>(1), true);
 	}
 }

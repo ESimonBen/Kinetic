@@ -116,8 +116,8 @@ namespace MLCore::Operations {
 		TensorCore::Tensor<T> term1 = Multiply(targets, logP);
 
 		/// term2 = (1 - targets) * ln(1 - preds)
-		TensorCore::Tensor<T> oneMinusT = SubtractScalar(targets, static_cast<T>(1), true);
-		TensorCore::Tensor<T> oneMinusP = SubtractScalar(clamp, static_cast<T>(1), true);
+		TensorCore::Tensor<T> oneMinusT = ScalarSubtract(targets, static_cast<T>(1), true);
+		TensorCore::Tensor<T> oneMinusP = ScalarSubtract(clamp, static_cast<T>(1), true);
 		TensorCore::Tensor<T> logOneMinusP = Log(oneMinusP);
 		TensorCore::Tensor<T> term2 = Multiply(oneMinusT, logOneMinusP);
 
@@ -168,7 +168,7 @@ namespace MLCore::Operations {
 		TensorCore::Tensor<T> abs = Abs(logits);
 		TensorCore::Tensor<T> negateAbs = Negate(abs);
 		TensorCore::Tensor<T> exp = Exp(negateAbs);
-		TensorCore::Tensor<T> sum = AddScalar(exp, static_cast<T>(1));
+		TensorCore::Tensor<T> sum = ScalarAdd(exp, static_cast<T>(1));
 		TensorCore::Tensor<T> term1 = Log(sum);
 
 		TensorCore::Tensor<T> mul = Multiply(logits, targets);

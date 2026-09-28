@@ -143,7 +143,7 @@ namespace MLCore::AutoGrad {
 
 		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
 
-		auto coeff = Operations::MultiplyScalar(gradientOut, m_Exponent);
+		auto coeff = Operations::ScalarMultiply(gradientOut, m_Exponent);
 		auto expMinus1 = Operations::Power(base, m_Exponent - static_cast<T>(1));
 
 		TensorCore::Tensor<T> gradInput = Operations::Multiply(coeff, expMinus1);
@@ -237,7 +237,7 @@ namespace MLCore::AutoGrad {
 		TensorCore::Tensor<T> inp = input.Detach();
 		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
 
-		TensorCore::Tensor<T> reciprocal = Operations::DivideScalar(inp, static_cast<T>(1), true);
+		TensorCore::Tensor<T> reciprocal = Operations::ScalarDivide(inp, static_cast<T>(1), true);
 		TensorCore::Tensor<T> gradInput = Operations::Multiply(gradientOut, reciprocal);
 
 		input.Backward(gradInput);

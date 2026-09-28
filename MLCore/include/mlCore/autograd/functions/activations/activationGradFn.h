@@ -53,6 +53,29 @@ namespace MLCore::AutoGrad {
 	};
 
 	/// <summary>
+	/// Gradient function object for the PReLU activation that computes gradients with respect to the input and the alpha parameter during backpropagation.
+	/// </summary>
+	/// <typeparam name="T">Numeric element type of the tensors (e.g., float or double).</typeparam>
+	template <typename T>
+	class PReLUGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructs a PReLU gradient function object and registers its input tensors with the base GradFn.
+		/// </summary>
+		/// <typeparam name="T">The element type of the tensors (e.g., float, double).</typeparam>
+		/// <param name="a">Shared pointer to the input tensor (activations) for which the PReLU gradient will be computed.</param>
+		/// <param name="alpha">Shared pointer to the tensor containing PReLU slope parameters (alpha).</param>
+		PReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> alpha);
+
+		/// <summary>
+		/// Performs the backward pass for a Parametric ReLU (PReLU) activation: computes gradients w.r.t. the input and the alpha parameter and propagates them through the autograd system.
+		/// </summary>
+		/// <typeparam name="T">Element type of the tensors (e.g., float, double). Determines the numeric type used for gradient computations.</typeparam>
+		/// <param name="gradOutput">Gradient of the loss with respect to the PReLU output. Must have the same shape as the input tensor; otherwise a std::runtime_error is thrown. Used to compute gradInput and gradAlpha and then passed to the inputs' Backward() methods.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+	};
+
+	/// <summary>
 	/// Gradient function object for the softmax operation. Performs the backward pass to propagate gradients through a softmax layer.
 	/// </summary>
 	/// <typeparam name="T">The numeric data type of the elements in the tensors (e.g., float, double).</typeparam>

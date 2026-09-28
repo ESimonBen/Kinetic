@@ -8,8 +8,8 @@ using namespace MLCore::TensorCore;
 using namespace MLCore::Operations;
 
 TEST_SUITE("Scalar Operations Tests") {
-    TEST_CASE("AddScalar") {
-        SUBCASE("AddScalar adds scalar to each element") {
+    TEST_CASE("ScalarAdd") {
+        SUBCASE("ScalarAdd adds scalar to each element") {
             Tensor<float> A({ 4 });
 
             A[0] = 1;
@@ -17,7 +17,7 @@ TEST_SUITE("Scalar Operations Tests") {
             A[2] = 3;
             A[3] = 4;
 
-            auto B = AddScalar(A, 5.0f);
+            auto B = ScalarAdd(A, 5.0f);
 
             CHECK(B.GetShape() == Shape(4));
 
@@ -27,124 +27,124 @@ TEST_SUITE("Scalar Operations Tests") {
             CHECK(B[3] == doctest::Approx(9));
         }
 
-        SUBCASE("AddScalar propagates requires-grad") {
+        SUBCASE("ScalarAdd propagates requires-grad") {
             Tensor<float> A({ 2 });
 
             A.SetRequiresGrad(true);
 
-            auto B = AddScalar(A, 3.0f);
+            auto B = ScalarAdd(A, 3.0f);
 
             CHECK(B.RequiresGrad());
         }
     }
 
-    TEST_CASE("SubtractScalar") {
-        SUBCASE("SubtractScalar computes tensor minus scalar") {
+    TEST_CASE("ScalarSubtract") {
+        SUBCASE("ScalarSubtract computes tensor minus scalar") {
             Tensor<float> A({ 3 });
 
             A[0] = 5;
             A[1] = 6;
             A[2] = 7;
 
-            auto B = SubtractScalar(A, 2.0f, false);
+            auto B = ScalarSubtract(A, 2.0f, false);
 
             CHECK(B[0] == doctest::Approx(3));
             CHECK(B[1] == doctest::Approx(4));
             CHECK(B[2] == doctest::Approx(5));
         }
 
-        SUBCASE("SubtractScalar computes scalar minus tensor") {
+        SUBCASE("ScalarSubtract computes scalar minus tensor") {
             Tensor<float> A({ 3 });
 
             A[0] = 5;
             A[1] = 6;
             A[2] = 7;
 
-            auto B = SubtractScalar(A, 10.0f, true);
+            auto B = ScalarSubtract(A, 10.0f, true);
 
             CHECK(B[0] == doctest::Approx(5));
             CHECK(B[1] == doctest::Approx(4));
             CHECK(B[2] == doctest::Approx(3));
         }
 
-        SUBCASE("SubtractScalar propogates requires-grad") {
+        SUBCASE("ScalarSubtract propogates requires-grad") {
             Tensor<float> A({ 2 });
 
             A.SetRequiresGrad(true);
 
-            CHECK(SubtractScalar(A, 1.0f, false).RequiresGrad());
-            CHECK(SubtractScalar(A, 1.0f, true).RequiresGrad());
+            CHECK(ScalarSubtract(A, 1.0f, false).RequiresGrad());
+            CHECK(ScalarSubtract(A, 1.0f, true).RequiresGrad());
         }
     }
 
-    TEST_CASE("MultiplyScalar") {
-        SUBCASE("MultiplyScalar multiplies each element") {
+    TEST_CASE("ScalarMultiply") {
+        SUBCASE("ScalarMultiply multiplies each element") {
             Tensor<float> A({ 3 });
 
             A[0] = 2;
             A[1] = -3;
             A[2] = 4;
 
-            auto B = MultiplyScalar(A, 2.0f);
+            auto B = ScalarMultiply(A, 2.0f);
 
             CHECK(B[0] == doctest::Approx(4));
             CHECK(B[1] == doctest::Approx(-6));
             CHECK(B[2] == doctest::Approx(8));
         }
 
-        SUBCASE("MultiplyScalar propagates requires-grad") {
+        SUBCASE("ScalarMultiply propagates requires-grad") {
             Tensor<float> A({ 2 });
 
             A.SetRequiresGrad(true);
 
-            auto B = MultiplyScalar(A, 2.0f);
+            auto B = ScalarMultiply(A, 2.0f);
 
             CHECK(B.RequiresGrad());
         }
     }
 
-    TEST_CASE("DivideScalar") {
-        SUBCASE("DivideScalar computes tensor divided by scalar") {
+    TEST_CASE("ScalarDivide") {
+        SUBCASE("ScalarDivide computes tensor divided by scalar") {
             Tensor<float> A({ 3 });
 
             A[0] = 6;
             A[1] = 8;
             A[2] = 10;
 
-            auto B = DivideScalar(A, 2.0f, false);
+            auto B = ScalarDivide(A, 2.0f, false);
 
             CHECK(B[0] == doctest::Approx(3));
             CHECK(B[1] == doctest::Approx(4));
             CHECK(B[2] == doctest::Approx(5));
         }
 
-        SUBCASE("DivideScalar computes scalar divided by tensor") {
+        SUBCASE("ScalarDivide computes scalar divided by tensor") {
             Tensor<float> A({ 3 });
 
             A[0] = 2;
             A[1] = 4;
             A[2] = 5;
 
-            auto B = DivideScalar(A, 20.0f, true);
+            auto B = ScalarDivide(A, 20.0f, true);
 
             CHECK(B[0] == doctest::Approx(10));
             CHECK(B[1] == doctest::Approx(5));
             CHECK(B[2] == doctest::Approx(4));
         }
 
-        SUBCASE("DivideScalar throws when dividing by zero scalar") {
+        SUBCASE("ScalarDivide throws when dividing by zero scalar") {
             Tensor<float> A({ 2 });
 
             A[0] = 1;
             A[1] = 2;
 
             CHECK_THROWS_AS(
-                DivideScalar(A, 0.0f, false),
+                ScalarDivide(A, 0.0f, false),
                 std::runtime_error
             );
         }
 
-        SUBCASE("DivideScalar throws when tensor contains zero") {
+        SUBCASE("ScalarDivide throws when tensor contains zero") {
             Tensor<float> A({ 3 });
 
             A[0] = 1;
@@ -152,31 +152,31 @@ TEST_SUITE("Scalar Operations Tests") {
             A[2] = 2;
 
             CHECK_THROWS_AS(
-                DivideScalar(A, 10.0f, true),
+                ScalarDivide(A, 10.0f, true),
                 std::runtime_error
             );
         }
 
-        SUBCASE("DivideScalar propogates requires-grad") {
+        SUBCASE("ScalarDivide propogates requires-grad") {
             Tensor<float> A({ 2 });
             A.Fill(5.0f);
 
             A.SetRequiresGrad(true);
 
-            auto B = DivideScalar(A, 2.0f, false);
-            auto C = DivideScalar(A, 2.0f, true);
+            auto B = ScalarDivide(A, 2.0f, false);
+            auto C = ScalarDivide(A, 2.0f, true);
 
             CHECK(B.RequiresGrad());
             CHECK(C.RequiresGrad());
         }
 
-        SUBCASE("DivideScalar integer division behaves correctly") {
+        SUBCASE("ScalarDivide integer division behaves correctly") {
             Tensor<int> A({ 2 });
 
             A[0] = 5;
             A[1] = 7;
 
-            auto B = DivideScalar(A, 2, false);
+            auto B = ScalarDivide(A, 2, false);
 
             CHECK(B[0] == 2);
             CHECK(B[1] == 3);
@@ -186,9 +186,9 @@ TEST_SUITE("Scalar Operations Tests") {
     TEST_CASE("Scalar operations preserve shape") {
         Tensor<float> A({ 2, 3 });
 
-        CHECK(AddScalar(A, 1.0f).GetShape() == Shape(2, 3));
-        CHECK(MultiplyScalar(A, 2.0f).GetShape() == Shape(2, 3));
-        CHECK(SubtractScalar(A, 1.0f, false).GetShape() == Shape(2, 3));
-        CHECK(DivideScalar(A, 2.0f, false).GetShape() == Shape(2, 3));
+        CHECK(ScalarAdd(A, 1.0f).GetShape() == Shape(2, 3));
+        CHECK(ScalarMultiply(A, 2.0f).GetShape() == Shape(2, 3));
+        CHECK(ScalarSubtract(A, 1.0f, false).GetShape() == Shape(2, 3));
+        CHECK(ScalarDivide(A, 2.0f, false).GetShape() == Shape(2, 3));
     }
 }

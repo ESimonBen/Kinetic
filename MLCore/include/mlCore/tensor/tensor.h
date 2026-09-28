@@ -526,7 +526,7 @@ namespace MLCore::TensorCore {
 	/// <param name="start">The starting value of the sequence (value at index 0).</param>
 	/// <param name="end">The ending value of the sequence (value at the last index).</param>
 	/// <param name="numElements">The number of elements to generate. If 0, returns an empty Tensor. If 1, returns a Tensor with a single element equal to start. Must be >= 0.</param>
-	/// <returns>A Tensor of length numElements with values linearly interpolated between start and end (start at index 0, end at index numElements-1).</returns>
+	/// <returns>A Tensor of length numElements with values linearly interpolated between start and end (start at index 0, end at index numElements - 1).</returns>
 	static Tensor<T> LinSpace(const T& start, const T& end, int64_t numElements);
 
 	/// <summary>

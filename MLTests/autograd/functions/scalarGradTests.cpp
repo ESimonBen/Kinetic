@@ -14,7 +14,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = AddScalar(A, 4.0f);
+			auto B = ScalarAdd(A, 4.0f);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -33,7 +33,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(AddScalar(A, 2.0f), std::runtime_error);
+			CHECK_THROWS_AS(ScalarAdd(A, 2.0f), std::runtime_error);
 		}
 	}
 	
@@ -43,7 +43,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = SubtractScalar(A, 4.0f, false);
+			auto B = ScalarSubtract(A, 4.0f, false);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -63,7 +63,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = SubtractScalar(A, 4.0f, true);
+			auto B = ScalarSubtract(A, 4.0f, true);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -82,7 +82,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(SubtractScalar(A, 2.0f, false), std::runtime_error);
+			CHECK_THROWS_AS(ScalarSubtract(A, 2.0f, false), std::runtime_error);
 		}
 	}
 
@@ -92,7 +92,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = MultiplyScalar(A, 4.0f);
+			auto B = ScalarMultiply(A, 4.0f);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -111,7 +111,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(MultiplyScalar(A, 2.0f), std::runtime_error);
+			CHECK_THROWS_AS(ScalarMultiply(A, 2.0f), std::runtime_error);
 		}
 	}
 
@@ -121,7 +121,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = DivideScalar(A, 4.0f, false);
+			auto B = ScalarDivide(A, 4.0f, false);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -141,7 +141,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = DivideScalar(A, 4.0f, true);
+			auto B = ScalarDivide(A, 4.0f, true);
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
@@ -160,7 +160,7 @@ TEST_SUITE("Scalar Gradient Tests") {
 			Tensor<float> A(Shape{});
 			A.SetRequiresGrad(true);
 
-			CHECK_THROWS_AS(DivideScalar(A, 2.0f, false), std::runtime_error);
+			CHECK_THROWS_AS(ScalarDivide(A, 2.0f, false), std::runtime_error);
 		}
 	}
 }

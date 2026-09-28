@@ -23,6 +23,16 @@ namespace MLCore::Operations {
 	TensorCore::Tensor<T> LeakyReLU(const TensorCore::Tensor<T>& A, T alpha);
 
 	/// <summary>
+	/// Applies the Parametric ReLU (PReLU) activation element-wise to input tensor A using alpha as the negative slope (scalar or per-channel).
+	/// </summary>
+	/// <typeparam name="T">Element type of the tensors (numeric type used for values and computation).</typeparam>
+	/// <param name="A">Input tensor. Must not be empty. The result has the same shape as A. If alpha is per-channel, A must have rank >= 2 and alpha length must match A's channel/feature dimension (the 2nd dimension).</param>
+	/// <param name="alpha">Scalar (size 1) or 1D tensor providing per-channel negative slopes. Must not be empty and must be compatible with A (either size 1 or size equal to A.Dims()[1]).</param>
+	/// <returns>A tensor with the same shape as A where each element is A[i] if A[i] > 0, otherwise alpha * A[i] (alpha interpreted as scalar or per-channel). If A or alpha requires gradients, the returned tensor will require gradients and an appropriate gradient function will be attached.</returns>
+	template <typename T>
+	TensorCore::Tensor<T> PReLU(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& weight);
+
+	/// <summary>
 	/// Computes the element-wise sigmoid activation 1 / (1 + exp(-x)) for each element of the input tensor.
 	/// </summary>
 	/// <typeparam name="T">Element type of the tensor (e.g., float, double) used for computations.</typeparam>

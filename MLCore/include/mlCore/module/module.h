@@ -133,7 +133,7 @@ namespace MLCore::NN {
 		/// </summary>
 		/// <typeparam name="T">The value type used by the Module and the NN::Parameter instances.</typeparam>
 		/// <param name="out">Reference to a vector that will be populated with std::reference_wrapper of const NN::Parameters referring to this module's parameters.</param>
-		virtual void CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const{}
+		virtual void CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const{}
 
 		/// <summary>
 		/// Collects parameters from this module and all nested submodules, appending references to the provided output vector.

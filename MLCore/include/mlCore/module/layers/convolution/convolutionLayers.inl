@@ -18,13 +18,13 @@ namespace MLCore::NN {
 	inline TensorCore::Tensor<T> Conv1DLayer<T>::Forward(const TensorCore::Tensor<T>& input) {
 		return Operations::Conv1D(input, m_Kernel.Data(), &(m_Bias.Data()), m_Stride, m_Padding, m_Dilation);
 	}
-
+	
 	template <typename T>
 	inline void Conv1DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<NN::Parameter<T>>>& out) {
 		out.push_back(std::ref(m_Kernel));
 		out.push_back(std::ref(m_Bias));
 	}
-
+	
 	template <typename T>
 	inline void Conv1DLayer<T>::CollectParameters(std::vector<std::reference_wrapper<const NN::Parameter<T>>>& out) const {
 		out.push_back(std::cref(m_Kernel));

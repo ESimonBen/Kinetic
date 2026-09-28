@@ -8,6 +8,23 @@ file(GLOB_RECURSE MLCORE_HEADERS CONFIGURE_DEPENDS
     include/*.inl
 )
 
+set(SIMD_AVX2_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/mlCore/simd/kernels_avx2.cpp")
+set(SIMD_NEON_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/mlCore/simd/kernels_neon.cpp")
+
+if (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    list (REMOVE_ITEM MLCORE_SOURCES ${SIMD_NEON_SOURCE})
+
+    if (MSVC)
+        set_source_files_properties(${SIMD_AVX2_SOURCE} PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+    else()
+        set_source_files_properties(${SIMD_AVX2_SOURCE} PROPERTIES COMPILE_OPTIONS "-mavx2;mfma")
+    endif()
+elseif (CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+    list (REMOVE_ITEM MLCORE_SOURCES ${SIMD_AVX2_SOURCE})
+else ()
+    list (REMOVE_ITEM MLCORE_SOURCES ${SIMD_AVX2_SOURCE}${SIMD_NEON_SOURCE})
+endif()
+
 add_library(MLCore STATIC
     ${MLCORE_SOURCES}
     ${MLCORE_HEADERS}

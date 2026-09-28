@@ -25,13 +25,13 @@ namespace MLCore::AutoGrad {
 
 		if (a.RequiresGrad()) {
 			auto detachedB = b.Detach();
-			auto gradA = Operations::MultiplyScalar(detachedB, gradScalar);
+			auto gradA = Operations::ScalarMultiply(detachedB, gradScalar);
 			a.Backward(gradA);
 		}
 
 		if (b.RequiresGrad()) {
 			auto detachedA = a.Detach();
-			auto gradB = Operations::MultiplyScalar(detachedA, gradScalar);
+			auto gradB = Operations::ScalarMultiply(detachedA, gradScalar);
 			b.Backward(gradB);
 		}
 	}

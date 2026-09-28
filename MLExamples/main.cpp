@@ -1,5 +1,6 @@
 /// main.cpp
 #include <iostream>
+#include <mlCore/simd/cpuFeatures.h>
 #include <mlCore/training/trainer.h>
 #include <mlCore/module/sequential.h>
 #include <mlCore/module/layers/layers.h>
@@ -378,7 +379,14 @@ void TestMNIST() {
 }
 
 int main() {
-    TestMNIST();
+    /*TestMNIST();*/
+
+    auto tensor = Range(5.0f, -5.0f, -1.0f);
+    auto alpha = Custom({ 1 }, 0.1f);
+
+    auto output = PReLU(tensor, alpha);
+
+    output.Print();
 
     return 0;
 }

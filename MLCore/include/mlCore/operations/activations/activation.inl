@@ -56,6 +56,61 @@ namespace MLCore::Operations {
 	}
 	
 	template <typename T>
+	TensorCore::Tensor<T> PReLU(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& alpha) {
+		if (A.IsEmpty() || alpha.IsEmpty()) {
+			throw std::runtime_error("ERROR: Input or alpha tensor cannot be empty");
+		}
+
+		Memory::ArenaAllocator* resultAllocator = Memory::ResolveOperationAllocator(A, alpha);
+
+		if (!resultAllocator) {
+			throw std::runtime_error("ERROR: Operations between tensors on different allocators are forbidden");
+		}
+
+		TensorCore::Tensor<T> result{ A.GetShape(), *resultAllocator };
+		size_t size = A.NumElements();
+		size_t alphaSize = alpha.NumElements();
+
+		if (alphaSize != 1 && (A.Rank() < 2 || alphaSize != A.Dims()[1])) {
+			throw std::runtime_error("ERROR: PReLU: Alpha must be scalar or match the size of the feature/channel dimension (2nd dimension)");
+		}
+
+		if (alphaSize == 1) {
+			T alphaVal = alpha[0];
+			for (size_t i = 0; i < size; ++i) {
+				T testVal = A[i];
+				result[i] = (testVal > static_cast<T>(0)) ? testVal : alphaVal * testVal;
+			}
+		}
+		else {
+			size_t innerDimSize = 1;
+			size_t rank = A.Rank();
+			auto& dims = A.Dims();
+
+			for (size_t d = 2; d < rank; ++d) {
+				innerDimSize *= dims[d];
+			}
+
+			size_t channelStride = innerDimSize;
+			size_t batchStride = alphaSize * channelStride;
+
+			for (size_t i = 0; i < size; ++i) {
+				T testVal = A[i];
+
+				size_t c = (i % batchStride) / channelStride; /// Channel index calculation
+				result[i] = (testVal > static_cast<T>(0)) ? testVal : alpha[c] * testVal;
+			}
+		}
+
+		if (A.RequiresGrad() || alpha.RequiresGrad()) {
+			result.SetRequiresGrad(true);
+			result.SetGradFn(std::make_shared<AutoGrad::PReLUGradFn<T>>(A.GetImpl(), alpha.GetImpl()));
+		}
+
+		return result;
+	}
+	
+	template <typename T>
 	TensorCore::Tensor<T> Sigmoid(const TensorCore::Tensor<T>& A) {
 		if (A.IsEmpty()) {
 			throw std::runtime_error("ERROR: Input tensor cannot be empty");
@@ -67,8 +122,8 @@ namespace MLCore::Operations {
 		TensorCore::Tensor<T> neg = Negate(clamped);
 		TensorCore::Tensor<T> exp = Exp(neg);
 
-		TensorCore::Tensor<T> sum = AddScalar(exp, static_cast<T>(1));
-		TensorCore::Tensor<T> result = DivideScalar(sum, static_cast<T>(1), true);
+		TensorCore::Tensor<T> sum = ScalarAdd(exp, static_cast<T>(1));
+		TensorCore::Tensor<T> result = ScalarDivide(sum, static_cast<T>(1), true);
 
 		return result;
 	}
