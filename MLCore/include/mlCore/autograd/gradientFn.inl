@@ -1,13 +1,11 @@
  /// gradientFn.inl
 
 namespace MLCore::AutoGrad {
-	template <typename T>
-	GradFn<T>::GradFn(std::shared_ptr<Impl> impl) 
+	inline GradFn::GradFn(std::shared_ptr<TensorCore::TensorImpl> impl) 
 		: inputs {std::move(impl)}
 	{}
 	
-	template <typename T>
-	GradFn<T>::GradFn(std::vector<std::shared_ptr<Impl>> gradInput)
+	inline GradFn::GradFn(std::vector<std::shared_ptr<TensorCore::TensorImpl>> gradInput)
 		: inputs(std::move(gradInput))
 	{}
 }

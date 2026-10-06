@@ -22,12 +22,12 @@ namespace MLCore::Memory {
 				}
 			}
 
-			return resolved ? resolved : &Runtime::MLContext::GetAllocator();
+			return resolved ? resolved : &Runtime::MLContext::GetThreadAllocator();
 		}
 	}
 
 	template <typename T>
-	inline ArenaAllocator* ResolveOperationAllocator(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& B) {
+	inline ArenaAllocator* ResolveOperationAllocator(const TensorCore::Tensor& A, const TensorCore::Tensor& B) {
 		ArenaAllocator& sharedArena = Runtime::MLContext::GetSharedAllocator();
 		ArenaAllocator* a = &(A.GetAllocator());
 		ArenaAllocator* b = &(B.GetAllocator());
@@ -47,24 +47,22 @@ namespace MLCore::Memory {
 		return nullptr;
 	}
 	
-	template<typename T>
-	inline ArenaAllocator* ResolveOperationAllocator(std::initializer_list<const TensorCore::Tensor<T>*> tensors) {
+	inline ArenaAllocator* ResolveOperationAllocator(std::initializer_list<const TensorCore::Tensor*> tensors) {
 		std::vector<ArenaAllocator*> allocators;
 		allocators.reserve(tensors.size());
 
-		for (const TensorCore::Tensor<T>* tensor : tensors) {
+		for (const TensorCore::Tensor* tensor : tensors) {
 			allocators.push_back(tensor ? &tensor->GetAllocator() : nullptr);
 		}
 
 		return Detail::ResolveFromAllocators(allocators.begin(), allocators.end());
 	}
 	
-	template<typename T>
-	ArenaAllocator* ResolveOperationAllocator(const std::vector<TensorCore::Tensor<T>>& tensors) {
+	inline ArenaAllocator* ResolveOperationAllocator(const std::vector<TensorCore::Tensor>& tensors) {
 		std::vector<ArenaAllocator*> allocators;
 		allocators.reserve(tensors.size());
 
-		for (const TensorCore::Tensor<T>& tensor : tensors) {
+		for (const TensorCore::Tensor& tensor : tensors) {
 			allocators.push_back(&tensor.GetAllocator());
 		}
 

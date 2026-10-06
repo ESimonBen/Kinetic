@@ -247,7 +247,7 @@ TEST_SUITE("Trainer Tests") {
 
 			auto metricB = [&](const Tensor<float>& pred, const Tensor<float>& target) -> float {
 				metricCallsB++;
-				return MeanAll(pred)[0] / MeanAll(target)[0];
+				return GlobalMean(pred)[0] / GlobalMean(target)[0];
 			};
 
 			trainer.AddMetric("Accuracy", metricA);

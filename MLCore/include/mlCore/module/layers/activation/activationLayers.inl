@@ -38,12 +38,12 @@ namespace MLCore::NN {
 	
 	template <typename T>
 	inline void PReLULayer<T>::CollectParameters(std::vector<std::reference_wrapper<Parameter<T>>>& out) {
-		out.push_back(std::ref(m_Weight));
+		out.push_back(std::ref(m_Alpha));
 	}
 	
 	template <typename T>
 	inline void PReLULayer<T>::CollectParameters(std::vector<std::reference_wrapper<const Parameter<T>>>& out) const {
-		out.push_back(std::cref(m_Weight));
+		out.push_back(std::cref(m_Alpha));
 	}
 	
 	template <typename T>

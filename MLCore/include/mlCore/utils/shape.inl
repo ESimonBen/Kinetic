@@ -78,13 +78,21 @@ namespace MLCore::Utils {
 	}
 	
 	inline std::ostream& PrintShape(std::ostream& os, const Shape& shape) {
-		os << "Shape: ";
+		os << "Shape: {";
 
-		for (auto& val : shape.m_Dims) {
-			os << val << " ";
+		size_t size = shape.Rank();
+
+		for (size_t i = 0; i < size; ++i) {
+			os << shape[i];
+
+			if (i == size - 1) {
+				continue;
+			}
+
+			os << " ";
 		}
 
-		os << "\n";
+		os << "}\n";
 
 		return os;
 	}

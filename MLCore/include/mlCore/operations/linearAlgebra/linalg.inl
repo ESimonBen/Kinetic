@@ -1,11 +1,16 @@
  /// linalg.inl
 #include <vector>
 #include <stdexcept>
+#include <mlCore/operations/operatorOverloads.h>
 #include <mlCore/autograd/functions/linearAlgebra/linalgGradFn.h>
 
 namespace MLCore::Operations {
 	template <typename T>
 	inline TensorCore::Tensor<T> MatMultiply(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& B) {
+		if (A.IsEmpty() || B.IsEmpty()) {
+			throw std::runtime_error("Input tensor(s) cannot be empty");
+		}
+
 		Memory::ArenaAllocator* resultAllocator = Memory::ResolveOperationAllocator(A, B);
 
 		if (!resultAllocator) {
@@ -13,7 +18,7 @@ namespace MLCore::Operations {
 		}
 
 		if (A.Rank() != 2 || B.Rank() != 2) {
-			throw std::runtime_error("ERROR: MatMultiply: Only 2D tensors supported for now");
+			throw std::runtime_error("ERROR: MatMultiply: Only 2D tensors supported");
 		}
 
 		size_t M = A.Dims()[0];
@@ -135,5 +140,48 @@ namespace MLCore::Operations {
 		}
 
 		return C;
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<T> Inverse(const TensorCore::Tensor<T>& A) {
+		if (A.IsEmpty()) {
+			throw std::runtime_error("Input tensor cannot be empty");
+		}
+
+		if (A.Rank() != 2 || A.Dims()[0] != A.Dims()[1]) {
+			throw std::runtime_error("ERROR: Inverse: Only 2D square tensors allowed");
+		}
+
+		if (A.GetShape() == Utils::Shape(1, 1)) {
+			if (A[0] == static_cast<T>(0)) {
+				throw std::runtime_error("ERROR: Inverse: Cannot get the inverse of a 1x1 matrix with a zero-element");
+			}
+
+			TensorCore::Tensor<T> result = static_cast<T>(1) / A;
+
+			return result;
+		}
+
+		if (A.GetShape() == Utils::Shape(2, 2)) {
+			T a = A[0];
+			T b = A[1];
+			T c = A[2];
+			T d = A[3];
+
+			T scalar = 1 / ((a * d) - (b * c));
+
+			TensorCore::Tensor<T> adjoint{ A.GetShape(), A.GetAllocator() };
+			adjoint[0] = d;
+			adjoint[1] = -b;
+			adjoint[2] = -c;
+			adjoint[3] = a;
+
+			TensorCore::Tensor<T> result = adjoint * scalar;
+
+			return result;
+		}
+
+
+		// TODO: Case where matrix is a square matrix that is not specifically a 2x2
 	}
 }

@@ -39,7 +39,7 @@ namespace MLCore::Serialization {
 		/// <summary>
 		/// Loads a checkpoint file into the provided model, validating the file header and dispatching to the version-specific loader. Validates magic number and data type and optionally loads optimizer, scheduler, and trainer state for newer checkpoint versions.
 		/// </summary>
-		/// <typeparam name="T">The data type of the model parameters and checkpoint tensors. The checkpoint's recorded data type must match TensorCore::ExpectedType<T>().</typeparam>
+		/// <typeparam name="T">The data type of the model parameters and checkpoint tensors. The checkpoint's recorded data type must match DTypeOf<T>().</typeparam>
 		/// <param name="model">Reference to the NN::Module<T> to populate with weights and state from the checkpoint.</param>
 		/// <param name="path">Filesystem path to the checkpoint file to read (opened in binary mode).</param>
 		/// <param name="opt">Pointer to an Optimizers::Optimizer<T>; used when loading optimizer state (e.g., for checkpoint version 3). May be nullptr if optimizer state is not present or not needed.</param>

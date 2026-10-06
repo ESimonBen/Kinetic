@@ -6,10 +6,11 @@
 #include <cassert>
 #include <cstring>
 #include <stdexcept>
+#include "allocator.h"
 
 namespace MLCore::Memory {
 	inline ArenaAllocator::ArenaAllocator(size_t arenaSize)
-		: m_ArenaCapacity(arenaSize), m_Offset(0) {
+		: m_Capacity(arenaSize), m_Offset(0) {
 		m_Arena = std::malloc(arenaSize);
 
 		if (!m_Arena) {
@@ -25,20 +26,8 @@ namespace MLCore::Memory {
 		std::free(m_Arena);
 		m_Arena = nullptr;
 	}
-
-	/// <summary>
-	/// Rounds a pointer or offset value forward to the next alignment boundary.
-	/// </summary>
-	/// <param name="ptr">The pointer value or offset (as size_t) to be aligned.</param>
-	/// <param name="alignment">The alignment boundary (in bytes). Must be non-zero and is intended to be a power of two for correct behavior with the bitwise calculation.</param>
-	/// <returns>The smallest size_t value greater than or equal to ptr that is aligned to alignment.</returns>
-	inline constexpr size_t AlignForward(size_t ptr, size_t alignment) {
-		return (ptr + alignment - 1) & ~(alignment - 1);
-	}
 	
-	template <typename T>
-	inline T* ArenaAllocator::Allocate(size_t size) {
-		///  Make sure the arena is initialized
+	inline void* ArenaAllocator::Allocate(size_t size, size_t alignment) {
 		if (!m_Arena) {
 			throw std::bad_alloc();
 		}
@@ -47,43 +36,43 @@ namespace MLCore::Memory {
 			return nullptr;
 		}
 
-		size_t alignment = alignof(T);
-
 		uintptr_t currentAddress = reinterpret_cast<uintptr_t>(m_Arena) + m_Offset;
-		uintptr_t alignedAddress = AlignForward(currentAddress, alignment);
-
+		uintptr_t alignedAddress = (currentAddress + alignment - 1) & ~(alignment - 1); // Alignment formula to get aligned address
 		size_t adjustment = alignedAddress - currentAddress;
-		size_t requiredBytes = sizeof(T) * size;
 
-		/// Bounds check
-		if (m_Offset + adjustment + requiredBytes > m_ArenaCapacity) {
+		if (m_Offset + adjustment + size > m_Capacity) {
 			throw std::bad_alloc();
 		}
 
 		m_Offset += adjustment;
 
-		T* result = reinterpret_cast<T*>(static_cast<char*>(m_Arena) + m_Offset);
+		void* result = reinterpret_cast<void*>(static_cast<char*>(m_Arena) + m_Offset);
 
 		#ifdef MLCORE_DEBUG
-			std::memset(result, 0xCD, requiredBytes); /// Set each byte of "result" to the value 0xCD for "requiredBytes" number of bytes
+			std::memset(result, 0xCD, size); /// Set each byte of "result" to the value 0xCD for "requiredBytes" number of bytes
 		#endif
 
-		m_Offset += requiredBytes;
+		m_Offset += size;
 
 		return result;
+	}
+	
+	template <typename T>
+	inline T* ArenaAllocator::Allocate(size_t size) {
+		return static_cast<T*>(Allocate(size * sizeof(T), alignof(T)));
 	}
 
 	inline void ArenaAllocator::Reset() {
 		#ifdef MLCORE_DEBUG
 			assert(m_DebugPersistentRanges.empty() && "Reset() would reclaim allocations registered as persistent — persistent objects (Parameter, TensorDataset) must live on the shared arena, never a thread-local scratch arena.");
-			std::memset(m_Arena, 0xDD, m_ArenaCapacity);
+			std::memset(m_Arena, 0xDD, m_Capacity);
 		#endif
 
 		m_Offset = 0;
 	}
 
 	inline size_t ArenaAllocator::Capacity() const {
-		return m_ArenaCapacity;
+		return m_Capacity;
 	}
 
 	inline size_t ArenaAllocator::UsedBytes() const {
@@ -91,7 +80,7 @@ namespace MLCore::Memory {
 	}
 	
 	inline size_t ArenaAllocator::Remaining() const {
-		return m_ArenaCapacity - m_Offset;
+		return m_Capacity - m_Offset;
 	}
 	
 	inline bool ArenaAllocator::IsInitialized() const {

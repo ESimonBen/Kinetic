@@ -9,14 +9,14 @@ namespace MLCore::AutoGrad {
 	/// </summary>
 	/// <typeparam name="T">The element type stored in tensors and used for gradient values (e.g., float, double, or other numeric types).</typeparam>
 	template <typename T>
-	class SumGradFn : public GradFn<T> {
+	class GlobalSumGradFn : public GradFn<T> {
 	public:
 		/// <summary>
-		/// Initializes a SumGradFn from an implementation pointer, forwarding the pointer to the GradFn base and capturing the input shape.
+		/// Initializes a GlobalSumGradFn from an implementation pointer, forwarding the pointer to the GradFn base and capturing the input shape.
 		/// </summary>
 		/// <typeparam name="T">The value type handled by the gradient function (e.g., the element type of tensors or gradients).</typeparam>
 		/// <param name="a">A std::shared_ptr to a GradFn::Impl that provides the underlying implementation. It is passed to the GradFn base-class constructor and its shape (a->shape) is used to initialize inputShape.</param>
-		SumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a);
+		GlobalSumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a);
 
 		/// <summary>
 		/// Backward pass for a sum operation: propagates a scalar output gradient to the input by detaching and expanding it to the input shape, then calling the input's Backward.
@@ -34,15 +34,15 @@ namespace MLCore::AutoGrad {
 	/// </summary>
 	/// <typeparam name="T">The element type of tensors (for example float or double).</typeparam>
 	template <typename T>
-	class MaxGradFn : public GradFn<T> {
+	class GlobalMaxGradFn : public GradFn<T> {
 	public:
 		/// <summary>
-		/// Initializes a MaxGradFn instance with the provided input gradient implementation and a maximum value used to clamp gradients.
+		/// Initializes a GlobalMaxGradFn instance with the provided input gradient implementation and a maximum value used to clamp gradients.
 		/// </summary>
 		/// <typeparam name="T">The numeric type of the elements and gradients.</typeparam>
 		/// <param name="a">Shared pointer to the input gradient function implementation (GradFn::Impl). The constructor uses this to initialize the base GradFn and to obtain the input shape.</param>
 		/// <param name="maxValue">Maximum value of type T used for clamping gradients.</param>
-		MaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T maxValue);
+		GlobalMaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T maxValue);
 
 		/// <summary>
 		/// Performs the backward pass for a max operation: expects a scalar output gradient, splits that scalar gradient evenly among all input elements equal to the stored maximum, and propagates the resulting input gradient.
@@ -61,15 +61,15 @@ namespace MLCore::AutoGrad {
 	/// </summary>
 	/// <typeparam name="T">The element type of tensors (e.g., float, double, int).</typeparam>
 	template <typename T>
-	class MinGradFn : public GradFn<T> {
+	class GlobalMinGradFn : public GradFn<T> {
 	public:
 		/// <summary>
-		/// Constructs a MinGradFn that applies a lower bound to gradient values.
+		/// Constructs a GlobalMinGradFn that applies a lower bound to gradient values.
 		/// </summary>
 		/// <typeparam name="T">The numeric type for gradients (e.g., float, double).</typeparam>
 		/// <param name="a">Shared pointer to the input gradient function implementation (GradFn::Impl). This is passed to the base GradFn and its shape is used to initialize inputShape.</param>
 		/// <param name="minValue">The minimum value used to clamp gradients.</param>
-		MinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T minValue);
+		GlobalMinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T minValue);
 
 		/// <summary>
 		/// Backpropagates a scalar gradient through a min reduction. The scalar gradient is distributed equally among all input elements equal to the minimum value, and then propagated to the input tensor.

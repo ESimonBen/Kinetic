@@ -59,12 +59,12 @@ namespace MLCore::AutoGrad {
 
 		input.Backward(gradInput);
 	}
-
+	
 	template <typename T>
 	inline PReLUGradFn<T>::PReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> alpha)
 		: GradFn<T>({ a, alpha })
 	{}
-
+	
 	template <typename T>
 	inline void PReLUGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		TensorCore::Tensor<T> input{ this->inputs[0] };

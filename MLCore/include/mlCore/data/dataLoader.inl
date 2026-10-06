@@ -56,6 +56,6 @@ namespace MLCore::Data {
 
 		m_CurrentIndex = end;
 
-		return { TensorCore::Tensor<T>::Concat(batchInputs), TensorCore::Tensor<T>::Concat(batchTargets) };
+		return { TensorCore::Concat<T>(batchInputs), TensorCore::Concat<T>(batchTargets) };
 	}
 }

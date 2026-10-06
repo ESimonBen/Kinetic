@@ -6,14 +6,14 @@
 
 namespace MLCore::AutoGrad {
 	template <typename T>
-	SumGradFn<T>::SumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a)
+	GlobalSumGradFn<T>::GlobalSumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a)
 		: GradFn<T>(a), inputShape(a->shape)
 	{}
 	
 	template <typename T>
-	void SumGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	void GlobalSumGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		if (gradOutput.NumElements() != 1) {
-			throw std::runtime_error("ERROR: SumGradFn: Expected scalar tensor");
+			throw std::runtime_error("ERROR: GlobalSumGradFn: Expected scalar tensor");
 		}
 
 		TensorCore::Tensor<T> input{ this->inputs[0] };
@@ -30,14 +30,14 @@ namespace MLCore::AutoGrad {
 	}
 	
 	template <typename T>
-	MaxGradFn<T>::MaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T maxValue)
+	GlobalMaxGradFn<T>::GlobalMaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T maxValue)
 		: GradFn<T>(a), inputShape(a->shape), maxValue(maxValue)
 	{}
 	
 	template <typename T>
-	void MaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	void GlobalMaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		if (gradOutput.NumElements() != 1) {
-			throw std::runtime_error("ERROR: MaxGradFn: Expected a 1D tensor");
+			throw std::runtime_error("ERROR: GlobalMaxGradFn: Expected a 1D tensor");
 		}
 
 		TensorCore::Tensor<T> input{this->inputs[0]};
@@ -70,14 +70,14 @@ namespace MLCore::AutoGrad {
 	}
 	
 	template <typename T>
-	MinGradFn<T>::MinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T minValue)
+	GlobalMinGradFn<T>::GlobalMinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T minValue)
 		: GradFn<T>(a), inputShape(a->shape), minValue(minValue)
 	{}
 	
 	template <typename T>
-	void MinGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+	void GlobalMinGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
 		if (gradOutput.NumElements() != 1) {
-			throw std::runtime_error("ERROR: MinGradFn: Expected a 1D tensor");
+			throw std::runtime_error("ERROR: GlobalMinGradFn: Expected a 1D tensor");
 		}
 
 		TensorCore::Tensor<T> input{this->inputs[0]};

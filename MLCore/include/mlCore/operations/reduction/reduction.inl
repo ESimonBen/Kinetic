@@ -3,23 +3,23 @@
 #include <concepts>
 #include <stdexcept>
 #include <mlCore/operations/scalar/scalar.h>
+#include <mlCore/operations/operatorOverloads.h>
 #include <mlCore/autograd/functions/reduction/reductionGradFn.h>
 
 namespace MLCore::Operations {
 	template <typename T>
-	inline TensorCore::Tensor<T> SumAll(const TensorCore::Tensor<T>& A) {
+	inline TensorCore::Tensor<T> GlobalSum(const TensorCore::Tensor<T>& A) {
 		static_assert(std::is_arithmetic_v<T>, "ERROR: T must be an arithmetic type");
-
-		const size_t size = A.NumElements();
 
 		Memory::ArenaAllocator& allocator = A.GetAllocator();
 		TensorCore::Tensor<T> result{ {1}, allocator };
 
-		if (size == 0) {
+		if (A.IsEmpty()) {
 			result[0] = static_cast<T>(0);
 		}
 		else {
 			T sum = static_cast<T>(0);
+			const size_t size = A.NumElements();
 
 			for (size_t i = 0; i < size; ++i) {
 				sum += A[i];
@@ -30,40 +30,36 @@ namespace MLCore::Operations {
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);
-			result.SetGradFn(std::make_shared<AutoGrad::SumGradFn<T>>(A.GetImpl()));
+			result.SetGradFn(std::make_shared<AutoGrad::GlobalSumGradFn<T>>(A.GetImpl()));
 		}
 
 		return result;
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> MeanAll(const TensorCore::Tensor<T>& A) {
+	inline TensorCore::Tensor<T> GlobalMean(const TensorCore::Tensor<T>& A) {
 		static_assert(std::is_floating_point_v<T>, "ERROR: T must be a floating point type");
 
 		size_t size = A.NumElements();
 
-		if (size == 0) {
-			throw std::runtime_error("ERROR: Mean: Tensor was empty");
+		if (A.IsEmpty()) {
+			throw std::runtime_error("ERROR: GlobalMean: Tensor was empty");
 		}
 
-		TensorCore::Tensor<T> result = ScalarDivide(SumAll(A), static_cast<T>(size), false);
-
-		if (A.RequiresGrad()) {
-			result.SetRequiresGrad(true);
-		}
+		TensorCore::Tensor<T> result = ScalarDivide(GlobalSum(A), static_cast<T>(size), false);
 
 		return result;
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> MaxAll(const TensorCore::Tensor<T>& A) {
+	inline TensorCore::Tensor<T> GlobalMax(const TensorCore::Tensor<T>& A) {
 		static_assert(std::totally_ordered<T>, "ERROR: T must be totally ordered");
 
-		const size_t size = A.NumElements();
-		if (size == 0) {
-			throw std::runtime_error("ERROR: Min: Tensor is empty");
+		if (A.IsEmpty()) {
+			throw std::runtime_error("ERROR: GlobalMax: Tensor is empty");
 		}
 
+		const size_t size = A.NumElements();
 		T max = A[0];
 
 		Memory::ArenaAllocator& allocator = A.GetAllocator();
@@ -77,21 +73,21 @@ namespace MLCore::Operations {
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);
-			result.SetGradFn(std::make_shared<AutoGrad::MaxGradFn<T>>(A.GetImpl(), max));
+			result.SetGradFn(std::make_shared<AutoGrad::GlobalMaxGradFn<T>>(A.GetImpl(), max));
 		}
 
 		return result;
 	}
 	
 	template <typename T>
-	inline TensorCore::Tensor<T> MinAll(const TensorCore::Tensor<T>& A) {
+	inline TensorCore::Tensor<T> GlobalMin(const TensorCore::Tensor<T>& A) {
 		static_assert(std::totally_ordered<T>, "ERROR: T must be totally ordered");
 
-		const size_t size = A.NumElements();
-		if (size == 0) {
-			throw std::runtime_error("ERROR: Min: Tensor is empty");
+		if (A.IsEmpty()) {
+			throw std::runtime_error("ERROR: GlobalMin: Tensor is empty");
 		}
 
+		const size_t size = A.NumElements();
 		T min = A[0];
 
 		Memory::ArenaAllocator& allocator = A.GetAllocator();
@@ -105,16 +101,20 @@ namespace MLCore::Operations {
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);
-			result.SetGradFn(std::make_shared<AutoGrad::MinGradFn<T>>(A.GetImpl(), min));
+			result.SetGradFn(std::make_shared<AutoGrad::GlobalMinGradFn<T>>(A.GetImpl(), min));
 		}
 
 		return result;
 	}
 	
 	template <typename T>
-	TensorCore::Tensor<T> AxisSum(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims) {
-		if (axis >= A.Rank()) {
+	TensorCore::Tensor<T> AxisSum(const TensorCore::Tensor<T>& A, int64_t axis, bool keepDims) {
+		if (axis >= static_cast<int64_t>(A.Rank()) || axis < (-1 * static_cast<int64_t>(A.Rank()))) {
 			throw std::out_of_range("ERROR: AxisSum: Axis out of bounds");
+		}
+
+		if (axis < 0) {
+			axis += static_cast<int64_t>(A.Rank());
 		}
 
 		const std::vector<size_t>& dims = A.Dims();
@@ -188,7 +188,7 @@ namespace MLCore::Operations {
 
 		if (A.RequiresGrad()) {
 			result.SetRequiresGrad(true);
-			result.SetGradFn(std::make_shared<AutoGrad::AxisSumGradFn<T>>(A.GetImpl(), axis, keepDims));
+			result.SetGradFn(std::make_shared<AutoGrad::AxisSumGradFn<T>>(A.GetImpl(), static_cast<size_t>(axis), keepDims));
 		}
 
 		return result;
@@ -332,5 +332,99 @@ namespace MLCore::Operations {
 		}
 
 		return result;
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<int64_t> GlobalArgmax(const TensorCore::Tensor<T>& A) {
+		static_assert(std::totally_ordered<T>, "ERROR: T must be totally ordered");
+
+		const size_t size = A.NumElements();
+		if (A.IsEmpty()) {
+			throw std::runtime_error("ERROR: GlobalMax: Tensor is empty");
+		}
+
+		Memory::ArenaAllocator& allocator = A.GetAllocator();
+		TensorCore::Tensor<int64_t> result{ {1}, allocator };
+		result[0] = 0;
+
+		for (size_t i = 0; i < size; ++i) {
+			result[0] = (A[result[0]] > A[i]) ? result[0] : static_cast<int64_t>(i);
+		}
+
+		result.SetRequiresGrad(false);
+
+		return result;
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<int64_t> GlobalArgmin(const TensorCore::Tensor<T>& A) {
+		return -(GlobalArgmax(-A));
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<int64_t> AxisArgmax(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims) {
+		if (axis >= A.Rank()) {
+			throw std::out_of_range("ERROR: AxisArgmax: Axis out of bounds");
+		}
+
+		const std::vector<size_t>& dims = A.Dims();
+		size_t rank = A.Rank();
+
+		std::vector<size_t> outDims = dims;
+
+		if (keepDims) {
+			outDims[axis] = 1;
+		}
+		else {
+			outDims.erase(outDims.begin() + axis);
+
+			if (outDims.empty()) {
+				outDims.push_back(1);
+			}
+		}
+
+		Memory::ArenaAllocator& allocator = A.GetAllocator();
+		TensorCore::Tensor<int64_t> result{ outDims, allocator };
+
+		/// Outer and inner size calculation
+		size_t outer = 1;
+		for (size_t i = 0; i < axis; ++i) {
+			outer *= dims[i];
+		}
+
+		size_t inner = 1;
+		for (size_t i = axis + 1; i < rank; ++i) {
+			inner *= dims[i];
+		}
+
+		size_t axisSize = dims[axis];
+
+		for (size_t o = 0; o < outer; ++o) {
+			for (size_t i = 0; i < inner; ++i) {
+				size_t base = o * axisSize * inner + i;
+
+				size_t maxIdx = 0;
+				T max = A[base];
+
+				for (size_t j = 0; j < axisSize; ++j) {
+					T testVal = A[base + j * inner];
+					if (testVal > max) {
+						max = testVal;
+						maxIdx = j;
+					}
+				}
+
+				result[o * inner + i] = static_cast<int64_t>(maxIdx);
+			}
+		}
+
+		result.SetRequiresGrad(false);
+
+		return result;
+	}
+
+	template <typename T>
+	inline TensorCore::Tensor<int64_t> AxisArgmin(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims) {
+		return -(AxisArgmax(-A, axis, keepDims));
 	}
 }

@@ -10,7 +10,7 @@ namespace MLCore::Operations {
 	/// <param name="A">The input tensor whose elements will be summed. Passed by const reference.</param>
 	/// <returns>A TensorCore::Tensor with shape {1} whose sole element is the sum of all elements in A (or zero if A is empty). If A.RequiresGrad() is true, the returned tensor will require gradients and have its gradient function set appropriately.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> SumAll(const TensorCore::Tensor<T>& A);
+	TensorCore::Tensor<T> GlobalSum(const TensorCore::Tensor<T>& A);
 
 	/// <summary>
 	/// Computes the mean of all elements in a tensor and returns it as a scalar tensor. The template type T must be a floating-point type.
@@ -19,7 +19,7 @@ namespace MLCore::Operations {
 	/// <param name="A">The input tensor whose elements will be averaged. Must contain at least one element; if empty, the function throws a runtime_error. If A.RequiresGrad() is true, the result will inherit the requires-grad flag.</param>
 	/// <returns>A scalar Tensor containing the mean (sum of all elements divided by the number of elements).</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MeanAll(const TensorCore::Tensor<T>& A);
+	TensorCore::Tensor<T> GlobalMean(const TensorCore::Tensor<T>& A);
 
 	/// <summary>
 	/// Computes the maximum element of the input tensor and returns it as a scalar (1-element) tensor. The function scans all elements (O(n)). Throws std::runtime_error if the input tensor is empty. T is required to satisfy std::totally_ordered.
@@ -28,7 +28,7 @@ namespace MLCore::Operations {
 	/// <param name="A">The input tensor whose maximum element will be computed. Must be non-empty. If A.RequiresGrad() is true, the returned tensor will be configured for gradient propagation.</param>
 	/// <returns>A TensorCore::Tensor with shape {1} containing the maximum element of A. If A.RequiresGrad() is true, the returned tensor is marked to require gradients and its gradient function is set accordingly. Throws std::runtime_error if A has no elements.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MaxAll(const TensorCore::Tensor<T>& A);
+	TensorCore::Tensor<T> GlobalMax(const TensorCore::Tensor<T>& A);
 
 	/// <summary>
 	/// Computes the minimum value over all elements of the input tensor and returns it as a scalar tensor. Requires that T is totally ordered and throws at runtime if the input tensor is empty.
@@ -37,7 +37,7 @@ namespace MLCore::Operations {
 	/// <param name="A">Input tensor to reduce. Must contain at least one element; if empty, the function throws std::runtime_error. If A.RequiresGrad() is true, the returned tensor will be marked to require gradients and a gradient function will be attached.</param>
 	/// <returns>A TensorCore::Tensor of shape {1} holding the minimum element of A. The returned tensor may require gradients and will have its gradient function set when A.RequiresGrad() is true.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> MinAll(const TensorCore::Tensor<T>& A);
+	TensorCore::Tensor<T> GlobalMin(const TensorCore::Tensor<T>& A);
 
 	/// <summary>
 	/// Computes the sum of tensor elements along the specified axis and returns a new tensor with that axis reduced. If keepDims is true, the reduced axis is kept with size 1; otherwise it is removed. Throws std::out_of_range if the axis is out of bounds. If the input tensor requires gradients, the result is configured for automatic differentiation.
@@ -48,7 +48,7 @@ namespace MLCore::Operations {
 	/// <param name="keepDims">If true, the reduced axis is retained in the result with size 1. If false, the axis is removed; if all axes are removed, the function returns a tensor with a single dimension of size 1.</param>
 	/// <returns>A TensorCore::Tensor containing the sums over the specified axis. The shape reflects the keepDims behavior. If the input required gradients, the returned tensor will have requiresGrad set and an associated gradient function.</returns>
 	template <typename T>
-	TensorCore::Tensor<T> AxisSum(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims = false);
+	TensorCore::Tensor<T> AxisSum(const TensorCore::Tensor<T>& A, int64_t axis, bool keepDims = false);
 
 	/// <summary>
 	/// Computes the mean of tensor A along the specified axis by summing over that axis and dividing by its size. Throws std::out_of_range if the axis is out of bounds.
@@ -82,6 +82,18 @@ namespace MLCore::Operations {
 	/// <returns>A TensorCore::Tensor containing the minimum values computed along the given axis. The output tensor shape respects the keepDims flag. Throws std::out_of_range if the axis is out of bounds. If the input requires gradients, the returned tensor will be marked to require gradients and will have an associated gradient function.</returns>
 	template <typename T>
 	TensorCore::Tensor<T> AxisMin(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims = false);
+
+	template <typename T>
+	TensorCore::Tensor<int64_t> GlobalArgmax(const TensorCore::Tensor<T>& A);
+
+	template <typename T>
+	TensorCore::Tensor<int64_t> GlobalArgmin(const TensorCore::Tensor<T>& A);
+
+	template <typename T>
+	TensorCore::Tensor<int64_t> AxisArgmax(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims = false);
+
+	template <typename T>
+	TensorCore::Tensor<int64_t> AxisArgmin(const TensorCore::Tensor<T>& A, size_t axis, bool keepDims = false);
 }
 
 #include "reduction.inl"

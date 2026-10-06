@@ -8,8 +8,8 @@ using namespace MLCore::TensorCore;
 using namespace MLCore::Operations;
 
 TEST_SUITE("Reduction Operations Tests") {
-	TEST_CASE("SumAll") {
-		SUBCASE("SumAll Calculation") {
+	TEST_CASE("GlobalSum") {
+		SUBCASE("GlobalSum Calculation") {
 			Tensor<float> A({ 2, 3 });
 			size_t size = A.NumElements();
 
@@ -17,34 +17,34 @@ TEST_SUITE("Reduction Operations Tests") {
 				A[i] = static_cast<float>(i + 1);
 			}
 
-			auto B = SumAll(A);
+			auto B = GlobalSum(A);
 
 			CHECK(B.GetShape() == Shape(1));
 			CHECK(B[0] == 21);
 		}
 
-		SUBCASE("SumAll on an empty tensor returns 0") {
+		SUBCASE("GlobalSum on an empty tensor returns 0") {
 			Tensor<float> A(Shape{});
 
-			auto B = SumAll(A);
+			auto B = GlobalSum(A);
 
 			CHECK(B.GetShape() == Shape(1));
 			CHECK(B[0] == 0);
 		}
 
-		SUBCASE("SumAll propagates requires-grad") {
+		SUBCASE("GlobalSum propagates requires-grad") {
 			Tensor<float> A({2, 2});
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = SumAll(A);
+			auto B = GlobalSum(A);
 
 			CHECK(B.RequiresGrad());
 		}
 	}
 
-	TEST_CASE("MeanAll") {
-		SUBCASE("MeanAll Calculation") {
+	TEST_CASE("GlobalMean") {
+		SUBCASE("GlobalMean Calculation") {
 			Tensor<float> A({ 2, 3 });
 			size_t size = A.NumElements();
 
@@ -52,31 +52,31 @@ TEST_SUITE("Reduction Operations Tests") {
 				A[i] = static_cast<float>(i + 1);
 			}
 
-			auto B = MeanAll(A);
+			auto B = GlobalMean(A);
 
 			CHECK(B.GetShape() == Shape(1));
 			CHECK(B[0] == 3.5);
 		}
 
-		SUBCASE("MeanAll throws if the tensor is empty") {
+		SUBCASE("GlobalMean throws if the tensor is empty") {
 			Tensor<float> A(Shape{});
 
-			CHECK_THROWS_AS(MeanAll(A), std::runtime_error);
+			CHECK_THROWS_AS(GlobalMean(A), std::runtime_error);
 		}
 
-		SUBCASE("MeanAll propagates requires-grad") {
+		SUBCASE("GlobalMean propagates requires-grad") {
 			Tensor<float> A({ 2, 3 });
 			A.Fill(3.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = MeanAll(A);
+			auto B = GlobalMean(A);
 
 			CHECK(B.RequiresGrad());
 		}
 	}
 
-	TEST_CASE("MaxAll") {
-		SUBCASE("MaxAll Operation") {
+	TEST_CASE("GlobalMax") {
+		SUBCASE("GlobalMax Operation") {
 			Tensor<float> A({ 2, 3 });
 			size_t size = A.NumElements();
 
@@ -84,31 +84,31 @@ TEST_SUITE("Reduction Operations Tests") {
 				A[i] = static_cast<float>(i + 1);
 			}
 
-			auto B = MaxAll(A);
+			auto B = GlobalMax(A);
 
 			CHECK(B.GetShape() == Shape(1));
 			CHECK(B[0] == 6);
 		}
 
-		SUBCASE("MaxAll throws if the tensor is empty") {
+		SUBCASE("GlobalMax throws if the tensor is empty") {
 			Tensor<float> A(Shape{});
 
-			CHECK_THROWS_AS(MaxAll(A), std::runtime_error);
+			CHECK_THROWS_AS(GlobalMax(A), std::runtime_error);
 		}
 
-		SUBCASE("MaxAll propagates requires-grad") {
+		SUBCASE("GlobalMax propagates requires-grad") {
 			Tensor<float> A({ 2, 3 });
 			A.Fill(4.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = MaxAll(A);
+			auto B = GlobalMax(A);
 
 			CHECK(B.RequiresGrad());
 		}
 	}
 
-	TEST_CASE("MinAll") {
-		SUBCASE("MinAll Operation") {
+	TEST_CASE("GlobalMin") {
+		SUBCASE("GlobalMin Operation") {
 			Tensor<float> A({ 2, 3 });
 			size_t size = A.NumElements();
 
@@ -116,24 +116,24 @@ TEST_SUITE("Reduction Operations Tests") {
 				A[i] = static_cast<float>(i + 1);
 			}
 
-			auto B = MinAll(A);
+			auto B = GlobalMin(A);
 
 			CHECK(B.GetShape() == Shape(1));
 			CHECK(B[0] == 1);
 		}
 
-		SUBCASE("MinAll throws if the tensor is empty") {
+		SUBCASE("GlobalMin throws if the tensor is empty") {
 			Tensor<float> A(Shape{});
 
-			CHECK_THROWS_AS(MinAll(A), std::runtime_error);
+			CHECK_THROWS_AS(GlobalMin(A), std::runtime_error);
 		}
 
-		SUBCASE("MinAll propagates requires-grad") {
+		SUBCASE("GlobalMin propagates requires-grad") {
 			Tensor<float> A({ 2, 3 });
 			A.Fill(5.0f);
 			A.SetRequiresGrad(true);
 
-			auto B = MinAll(A);
+			auto B = GlobalMin(A);
 
 			CHECK(B.RequiresGrad());
 		}

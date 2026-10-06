@@ -18,7 +18,7 @@ TEST_SUITE("Broadcast Gradient Tests") {
             CHECK(B.GetShape() == Shape(2));
             CHECK(B.RequiresGrad());
 
-            auto loss = SumAll(B);
+            auto loss = GlobalSum(B);
             loss.Backward();
 
             auto gradA = A.Grad();
@@ -46,7 +46,7 @@ TEST_SUITE("Broadcast Gradient Tests") {
             CHECK(B.GetShape() == Shape(1, 2, 3));
             CHECK(B.RequiresGrad());
 
-            auto loss = SumAll(B);
+            auto loss = GlobalSum(B);
             loss.Backward();
 
             auto gradA = A.Grad();
@@ -75,7 +75,7 @@ TEST_SUITE("Broadcast Gradient Tests") {
             CHECK(B.GetShape() == Shape(2, 1));
             CHECK(B.RequiresGrad());
 
-            auto loss = SumAll(B);
+            auto loss = GlobalSum(B);
             loss.Backward();
 
             auto gradA = A.Grad();
@@ -105,7 +105,7 @@ TEST_SUITE("Broadcast Gradient Tests") {
             CHECK(B.GetShape() == Shape(2, 5));
             CHECK(B.RequiresGrad());
 
-            auto loss = SumAll(B);
+            auto loss = GlobalSum(B);
             loss.Backward();
 
             auto gradA = A.Grad();

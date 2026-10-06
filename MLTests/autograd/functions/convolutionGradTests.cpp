@@ -24,7 +24,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 2));
 
-			auto loss = SumAll(output);
+			auto loss = GlobalSum(output);
 			loss.Backward();
 
 			auto gradInput = input.Grad();
@@ -228,7 +228,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 1, 2));
 
-			auto loss = SumAll(output);
+			auto loss = GlobalSum(output);
 			loss.Backward();
 
 			auto gradInput = input.Grad();
@@ -473,7 +473,7 @@ TEST_SUITE("Convolution Gradient Tests") {
 
 			CHECK(output.GetShape() == Shape(1, 1, 1, 2, 1));
 
-			auto loss = SumAll(output);
+			auto loss = GlobalSum(output);
 			loss.Backward();
 
 			auto gradInput = input.Grad();

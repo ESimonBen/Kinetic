@@ -1,5 +1,6 @@
 /// kernels_scalar.cpp
 #include <cstddef>
+#include <cstdint>
 #include <mlCore/simd/kernelDetails.h>
 
 namespace MLCore::SIMD::Detail {
@@ -98,6 +99,54 @@ namespace MLCore::SIMD::Detail {
 	/// <param name="b">Pointer to the divisor array (must point to at least n doubles; elements should not be zero).</param>
 	/// <param name="out">Pointer to the output array (must point to at least n doubles) where quotients are written.</param>
 	void DivideScalar(const double* a, const double* b, double* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] / b[i];
+		}
+	}
+
+	void AddScalar(const int32_t* a, const int32_t* b, int32_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] + b[i];
+		}
+	}
+
+	void SubtractScalar(const int32_t* a, const int32_t* b, int32_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] - b[i];
+		}
+	}
+
+	void MultiplyScalar(const int32_t* a, const int32_t* b, int32_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] * b[i];
+		}
+	}
+
+	void DivideScalar(const int32_t* a, const int32_t* b, int32_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] / b[i];
+		}
+	}
+
+	void AddScalar(const int64_t* a, const int64_t* b, int64_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] + b[i];
+		}
+	}
+
+	void SubtractScalar(const int64_t* a, const int64_t* b, int64_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] - b[i];
+		}
+	}
+
+	void MultiplyScalar(const int64_t* a, const int64_t* b, int64_t* out, size_t n) {
+		for (size_t i = 0; i < n; ++i) {
+			out[i] = a[i] * b[i];
+		}
+	}
+
+	void DivideScalar(const int64_t* a, const int64_t* b, int64_t* out, size_t n) {
 		for (size_t i = 0; i < n; ++i) {
 			out[i] = a[i] / b[i];
 		}

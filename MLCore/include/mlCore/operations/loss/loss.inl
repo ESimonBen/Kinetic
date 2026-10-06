@@ -35,12 +35,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:
@@ -77,12 +77,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:
@@ -133,12 +133,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:
@@ -185,12 +185,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:
@@ -233,12 +233,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:
@@ -278,12 +278,12 @@ namespace MLCore::Operations {
 		}
 		case Reduction::Mean:
 		{
-			return MeanAll(perSample);
+			return GlobalMean(perSample);
 		}
 
 		case Reduction::Sum:
 		{
-			return SumAll(perSample);
+			return GlobalSum(perSample);
 		}
 
 		default:

@@ -6,7 +6,7 @@
 using namespace MLCore::TensorCore;
 using namespace MLCore::Operations;
 
-static void BM_SumAll(benchmark::State& state) {
+static void BM_GlobalSum(benchmark::State& state) {
 	const size_t n = static_cast<size_t>(state.range(0));
 
 	Tensor<float> A{ {n} };
@@ -15,7 +15,7 @@ static void BM_SumAll(benchmark::State& state) {
 	size_t checkpoint = MLCore::Runtime::MLContext::GetAllocator().Checkpoint();
 
 	for (auto _ : state) {
-		auto B = SumAll(A);
+		auto B = GlobalSum(A);
 		benchmark::DoNotOptimize(B.Data());
 
 		state.PauseTiming();
@@ -28,7 +28,7 @@ static void BM_SumAll(benchmark::State& state) {
 	MLCore::Runtime::MLContext::GetAllocator().Reset();
 }
 
-static void BM_MeanAll(benchmark::State& state) {
+static void BM_GlobalMean(benchmark::State& state) {
 	const size_t n = static_cast<size_t>(state.range(0));
 
 	Tensor<float> A{ {n} };
@@ -37,7 +37,7 @@ static void BM_MeanAll(benchmark::State& state) {
 	size_t checkpoint = MLCore::Runtime::MLContext::GetAllocator().Checkpoint();
 
 	for (auto _ : state) {
-		auto B = MeanAll(A);
+		auto B = GlobalMean(A);
 		benchmark::DoNotOptimize(B.Data());
 
 		state.PauseTiming();
@@ -50,7 +50,7 @@ static void BM_MeanAll(benchmark::State& state) {
 	MLCore::Runtime::MLContext::GetAllocator().Reset();
 }
 
-static void BM_MaxAll(benchmark::State& state) {
+static void BM_GlobalMax(benchmark::State& state) {
 	const size_t n = static_cast<size_t>(state.range(0));
 
 	Tensor<float> A{ {n} };
@@ -63,7 +63,7 @@ static void BM_MaxAll(benchmark::State& state) {
 	size_t checkpoint = MLCore::Runtime::MLContext::GetAllocator().Checkpoint();
 
 	for (auto _ : state) {
-		auto B = MaxAll(A);
+		auto B = GlobalMax(A);
 		benchmark::DoNotOptimize(B.Data());
 
 		state.PauseTiming();
@@ -76,7 +76,7 @@ static void BM_MaxAll(benchmark::State& state) {
 	MLCore::Runtime::MLContext::GetAllocator().Reset();
 }
 
-static void BM_MinAll(benchmark::State& state) {
+static void BM_GlobalMin(benchmark::State& state) {
 	const size_t n = static_cast<size_t>(state.range(0));
 
 	Tensor<float> A{ {n} };
@@ -89,7 +89,7 @@ static void BM_MinAll(benchmark::State& state) {
 	size_t checkpoint = MLCore::Runtime::MLContext::GetAllocator().Checkpoint();
 
 	for (auto _ : state) {
-		auto B = MinAll(A);
+		auto B = GlobalMin(A);
 		benchmark::DoNotOptimize(B.Data());
 
 		state.PauseTiming();
@@ -102,10 +102,10 @@ static void BM_MinAll(benchmark::State& state) {
 	MLCore::Runtime::MLContext::GetAllocator().Reset();
 }
 
-BENCHMARK(BM_SumAll)->RangeMultiplier(4)->Range(1 << 8, 1 << 22);
-BENCHMARK(BM_MeanAll)->RangeMultiplier(4)->Range(1 << 8, 1 << 22);
-BENCHMARK(BM_MaxAll)->RangeMultiplier(4)->Range(1 << 8, 1 << 21);
-BENCHMARK(BM_MinAll)->RangeMultiplier(4)->Range(1 << 8, 1 << 21);
+BENCHMARK(BM_GlobalSum)->RangeMultiplier(4)->Range(1 << 8, 1 << 22);
+BENCHMARK(BM_GlobalMean)->RangeMultiplier(4)->Range(1 << 8, 1 << 22);
+BENCHMARK(BM_GlobalMax)->RangeMultiplier(4)->Range(1 << 8, 1 << 21);
+BENCHMARK(BM_GlobalMin)->RangeMultiplier(4)->Range(1 << 8, 1 << 21);
 
 static void RunAxisSum(benchmark::State& state, size_t dim0, size_t dim1, size_t axis) {
 	Tensor<float> A{ {dim0, dim1} };

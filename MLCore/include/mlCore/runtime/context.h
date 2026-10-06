@@ -29,7 +29,7 @@ namespace MLCore::Runtime {
 		/// Returns a reference to a thread-local Memory::ArenaAllocator instance.
 		/// </summary>
 		/// <returns>A reference to a thread-local Memory::ArenaAllocator. The allocator is constructed on first call per thread and persists until the thread exits.</returns>
-		static Memory::ArenaAllocator& GetAllocator() {
+		static Memory::ArenaAllocator& GetThreadAllocator() {
 			thread_local Memory::ArenaAllocator threadAllocator;
 			return threadAllocator;
 		}

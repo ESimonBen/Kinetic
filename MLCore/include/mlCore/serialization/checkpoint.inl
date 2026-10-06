@@ -2,13 +2,13 @@
 #include <filesystem>
 #include <unordered_set>
 #include <unordered_map>
-#include <mlCore/tensor/dataType.h>
+#include <mlCore/utils/dataType.h>
 
 namespace MLCore::Serialization {
 	template <typename T>
 	void Checkpoint::Save(const NN::Module<T>& model, const std::string& path, const Optimizers::Optimizer<T>* opt,
 						  const Schedulers::LRScheduler<T>* scheduler, const Training::TrainerState<T>* state) {
-		static_assert(TensorCore::DataTypeTraits<T>::value != TensorCore::DataType::Unknown, "ERROR: Checkpoint: T must be a supported serializable type (float, double, int32_t, int64_t)");
+		static_assert(DTypeTraits<T>::value != DType::Unknown, "ERROR: Checkpoint: T must be a supported serializable type (float, double, int32_t, int64_t)");
 
 		/// Create the file and the directories it's stored in
 		std::filesystem::path filePath = path;
@@ -29,7 +29,7 @@ namespace MLCore::Serialization {
 		writer.Write(MAGIC_NUMBER);
 		writer.Write(FORMAT_VERSION);
 
-		TensorCore::DataType dtype = TensorCore::ExpectedType<T>();
+		DType dtype = DTypeOf<T>();
 
 		writer.Write(dtype);
 
@@ -56,7 +56,7 @@ namespace MLCore::Serialization {
 	template <typename T>
 	void Checkpoint::Load(NN::Module<T>& model, const std::string& path, Optimizers::Optimizer<T>* opt,
 						  Schedulers::LRScheduler<T>* scheduler, Training::TrainerState<T>* state) {
-		static_assert(TensorCore::DataTypeTraits<T>::value != TensorCore::DataType::Unknown, "ERROR: Checkpoint: T must be a supported serializable type (float, double, int32_t, int64_t)");
+		static_assert(DTypeTraits<T>::value != DType::Unknown, "ERROR: Checkpoint: T must be a supported serializable type (float, double, int32_t, int64_t)");
 
 		std::ifstream in{ path, std::ios::binary };
 
@@ -67,7 +67,7 @@ namespace MLCore::Serialization {
 		/// Read the magic number and file format version
 		uint64_t magic;
 		uint32_t version;
-		TensorCore::DataType dtype;
+		DType dtype;
 
 		BinaryReader reader{ in };
 
@@ -79,7 +79,7 @@ namespace MLCore::Serialization {
 			throw std::runtime_error("ERROR: Load: Invalid checkpoint file");
 		}
 
-		if (dtype != TensorCore::ExpectedType<T>()) {
+		if (dtype != DTypeOf<T>()) {
 			throw std::runtime_error("ERROR: Load: Model data type mismatch");
 		}
 

@@ -31,11 +31,19 @@ namespace MLCore::Memory {
 		ArenaAllocator& operator=(const ArenaAllocator&) = delete;
 
 		/// <summary>
-		/// Allocates raw, properly aligned storage for up to 'size' elements of type T from this ArenaAllocator. Does not construct objects. Returns a pointer to the allocated memory or nullptr if size is zero. Asserts that the arena is initialized and throws std::bad_alloc if there is not enough capacity.
+		/// Allocates a block of memory of the given size from the arena, returning a pointer aligned to the requested alignment. Updates the allocator's internal offset. Throws std::bad_alloc if the arena is not set or there is insufficient capacity. If size is 0, returns nullptr. In debug builds the returned memory is filled with 0xCD.
 		/// </summary>
-		/// <typeparam name="T">Element type to allocate. Its size and alignment (alignof(T)) are used for allocation. Note that constructors are not invoked for the returned storage.</typeparam>
-		/// <param name="size">Number of elements of type T to allocate. If size is 0, the function returns nullptr. The function performs bounds checks and will throw std::bad_alloc if the arena lacks sufficient space.</param>
-		/// <returns>A pointer to the first element of the allocated, properly aligned raw storage for T. Returns nullptr when size is 0. On allocation failure due to insufficient arena capacity, std::bad_alloc is thrown. In debug builds the returned memory is filled with 0xCD; otherwise it is uninitialized.</returns>
+		/// <param name="size">The number of bytes to allocate. If zero, the function returns nullptr and does not advance the allocator.</param>
+		/// <param name="alignment">The required alignment in bytes for the returned pointer. The pointer returned will be aligned to this value (alignment should be a non-zero power of two; behavior is undefined otherwise).</param>
+		/// <returns>A pointer to the allocated memory block aligned to 'alignment', or nullptr if size is 0.</returns>
+		void* Allocate(size_t size, size_t alignment);
+
+		/// <summary>
+		/// Allocates storage for a given number of objects of type T from the arena and returns a pointer to the first element.
+		/// </summary>
+		/// <typeparam name="T">The element type to allocate.</typeparam>
+		/// <param name="size">The number of T objects to allocate.</param>
+		/// <returns>A pointer to the first of the allocated T objects (nullptr or implementation-defined on allocation failure). The allocation is sized for size * sizeof(T) and aligned to alignof(T).</returns>
 		template <typename T>
 		T* Allocate(size_t size);
 
@@ -59,7 +67,7 @@ namespace MLCore::Memory {
 		/// <summary>
 		/// Returns the number of bytes remaining in the arena allocator without modifying its state.
 		/// </summary>
-		/// <returns>The number of bytes available for allocation (computed as m_ArenaCapacity - m_Offset).</returns>
+		/// <returns>The number of bytes available for allocation (computed as m_Capacity - m_Offset).</returns>
 		size_t Remaining() const;
 
 		/// <summary>
@@ -91,11 +99,11 @@ namespace MLCore::Memory {
 
 	private:
 		void* m_Arena; /// Pointer to a memory arena buffer.
-		size_t m_ArenaCapacity; /// Holds the total capacity of the memory arena, in bytes.
+		size_t m_Capacity; /// Holds the total capacity of the memory arena, in bytes.
 		size_t m_Offset; /// A size_t variable that stores an offset value.
 
 		#ifdef MLCORE_DEBUG
-		std::vector<std::pair<const void*, size_t>> m_DebugPersistentRanges; /// Container of persistent debug memory ranges, each represented as a pointer and a size.
+			std::vector<std::pair<const void*, size_t>> m_DebugPersistentRanges; /// Container of persistent debug memory ranges, each represented as a pointer and a size.
 		#endif
 	};
 }

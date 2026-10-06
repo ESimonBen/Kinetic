@@ -81,7 +81,7 @@ namespace MLCore::Optimizers {
 		/// Constructs an SGDMomentum optimizer using the provided parameter groups and momentum settings. Initializes internal momentum, dampening and Nesterov flags, and creates zero-initialized per-parameter velocity tensors stored in m_Velocities keyed by each parameter's ID.
 		/// </summary>
 		/// <typeparam name="T">Numeric type for parameters and tensors (for example float or double).</typeparam>
-		/// <param name="groups">A vector of ParameterGroup<T> describing the parameter sets to optimize. Passed by value and forwarded to the base Optimizer to initialize the optimizer's parameter groups.</param>
+		/// <param name="groups">A vector of ParameterGroup describing the parameter sets to optimize. Passed by value and forwarded to the base Optimizer to initialize the optimizer's parameter groups.</param>
 		/// <param name="momentum">Momentum coefficient of type T used to scale the velocity term.</param>
 		/// <param name="dampening">Dampening factor of type T applied to reduce the effect of momentum.</param>
 		/// <param name="nesterov">Boolean flag indicating whether to use Nesterov momentum.</param>

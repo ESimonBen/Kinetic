@@ -22,7 +22,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -45,7 +45,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("MeanSquaredError Gradient Operation (SumAll Reduction)") {
+		SUBCASE("MeanSquaredError Gradient Operation (GlobalSum Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -80,7 +80,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("MeanSquaredError Gradient Operation (MeanAll Reduction)") {
+		SUBCASE("MeanSquaredError Gradient Operation (GlobalMean Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -139,7 +139,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -162,7 +162,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("MeanAbsoluteError Gradient Operation (SumAll Reduction)") {
+		SUBCASE("MeanAbsoluteError Gradient Operation (GlobalSum Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -197,7 +197,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("MeanAbsoluteError Gradient Operation (MeanAll Reduction)") {
+		SUBCASE("MeanAbsoluteError Gradient Operation (GlobalMean Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -256,7 +256,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -279,7 +279,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("BinaryCrossEntropy Gradient Operation (SumAll Reduction)") {
+		SUBCASE("BinaryCrossEntropy Gradient Operation (GlobalSum Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -314,7 +314,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("BinaryCrossEntropy Gradient Operation (MeanAll Reduction)") {
+		SUBCASE("BinaryCrossEntropy Gradient Operation (GlobalMean Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -373,7 +373,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -396,7 +396,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("BinaryCrossEntropyWithLogits Gradient Operation (SumAll Reduction)") {
+		SUBCASE("BinaryCrossEntropyWithLogits Gradient Operation (GlobalSum Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -431,7 +431,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("BinaryCrossEntropyWithLogits Gradient Operation (MeanAll Reduction)") {
+		SUBCASE("BinaryCrossEntropyWithLogits Gradient Operation (GlobalMean Reduction)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -490,7 +490,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -526,7 +526,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -549,7 +549,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropy Gradient Operation (SumAll Reduction, No Average Over Classes)") {
+		SUBCASE("CrossEntropy Gradient Operation (GlobalSum Reduction, No Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -584,7 +584,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropy Gradient Operation (SumAll Reduction, Average Over Classes)") {
+		SUBCASE("CrossEntropy Gradient Operation (GlobalSum Reduction, Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -619,7 +619,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropy Gradient Operation (MeanAll Reduction, No Average Over Classes)") {
+		SUBCASE("CrossEntropy Gradient Operation (GlobalMean Reduction, No Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -654,7 +654,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropy Gradient Operation (MeanAll Reduction, Average Over Classes)") {
+		SUBCASE("CrossEntropy Gradient Operation (GlobalMean Reduction, Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 0.3f;
@@ -713,7 +713,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -744,7 +744,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -762,7 +762,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropyWithLogits Gradient Operation (SumAll Reduction, No Average Over Classes)") {
+		SUBCASE("CrossEntropyWithLogits Gradient Operation (GlobalSum Reduction, No Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -792,7 +792,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropyWithLogits Gradient Operation (SumAll Reduction, Average Over Classes)") {
+		SUBCASE("CrossEntropyWithLogits Gradient Operation (GlobalSum Reduction, Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -822,7 +822,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropyWithLogits Gradient Operation (MeanAll Reduction, No Average Over Classes)") {
+		SUBCASE("CrossEntropyWithLogits Gradient Operation (GlobalMean Reduction, No Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;
@@ -852,7 +852,7 @@ TEST_SUITE("Loss Function Gradient Tests") {
 			}
 		}
 
-		SUBCASE("CrossEntropyWithLogits Gradient Operation (MeanAll Reduction, Average Over Classes)") {
+		SUBCASE("CrossEntropyWithLogits Gradient Operation (GlobalMean Reduction, Average Over Classes)") {
 			Tensor<float> A({ 2, 3 });
 			Tensor<float> B({ 2, 3 });
 			A[0] = A[1] = A[2] = 3.0f;

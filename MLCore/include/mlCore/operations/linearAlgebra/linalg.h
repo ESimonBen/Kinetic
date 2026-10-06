@@ -31,6 +31,9 @@ namespace MLCore::Operations {
 	/// <returns>A TensorCore::Tensor shaped as {1} whose single element is the dot product (sum of element-wise products). If either input required gradients, the returned tensor will require gradients and include an attached gradient function.</returns>
 	template <typename T>
 	TensorCore::Tensor<T> Dot(const TensorCore::Tensor<T>& A, const TensorCore::Tensor<T>& B);
+
+	template <typename T>
+	TensorCore::Tensor<T> Inverse(const TensorCore::Tensor<T>& A);
 }
 
 #include "linalg.inl"

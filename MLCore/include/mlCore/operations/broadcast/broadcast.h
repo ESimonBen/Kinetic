@@ -95,6 +95,13 @@ namespace MLCore::Operations {
 	template <typename T>
 	TensorCore::Tensor<T> Reshape(const TensorCore::Tensor<T>& A, const Utils::Shape& newShape);
 
+	/// <summary>
+	/// Returns a tensor with the same elements as A but reshaped to the specified dimensions.
+	/// </summary>
+	/// <typeparam name="T">The element type stored in the tensor.</typeparam>
+	/// <param name="A">The input tensor to reshape (const reference).</param>
+	/// <param name="dims">An initializer list specifying the desired shape (sizes of each dimension).</param>
+	/// <returns>A new TensorCore::Tensor containing the same elements as A arranged with the requested dimensions. The product of the sizes in dims must equal the number of elements in A; otherwise the result is unspecified (implementation may throw an error).</returns>
 	template <typename T>
 	TensorCore::Tensor<T> Reshape(const TensorCore::Tensor<T>& A, std::initializer_list<size_t> dims);
 

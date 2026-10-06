@@ -24,7 +24,7 @@ TEST_SUITE("Linear Algebra Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 1));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -78,7 +78,7 @@ TEST_SUITE("Linear Algebra Gradient Tests") {
 			CHECK(B.GetShape() == Shape(3, 2));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 
 			loss.Backward();
 

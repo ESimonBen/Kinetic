@@ -20,7 +20,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 			
 			auto gradA = A.Grad();
@@ -50,7 +50,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -89,7 +89,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -119,7 +119,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -151,7 +151,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -181,7 +181,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -213,7 +213,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -243,7 +243,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(C.GetShape() == Shape(2, 3));
 			CHECK(C.RequiresGrad());
 
-			auto loss = SumAll(C);
+			auto loss = GlobalSum(C);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -273,7 +273,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 			
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 			
 			auto gradA = A.Grad();
@@ -294,7 +294,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -315,7 +315,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -345,7 +345,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -374,7 +374,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -403,7 +403,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
@@ -432,7 +432,7 @@ TEST_SUITE("Elementwise Gradient Tests") {
 			CHECK(B.GetShape() == Shape(2, 3));
 			CHECK(B.RequiresGrad());
 
-			auto loss = SumAll(B);
+			auto loss = GlobalSum(B);
 			loss.Backward();
 
 			auto gradA = A.Grad();
