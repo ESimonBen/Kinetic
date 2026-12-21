@@ -1,13 +1,13 @@
-# Small ML Library
-A small, educational machine learning library built in C++.
+# Kinetic
+A small, educational machine learning framework built in C++.
 
 ## Overview
 
 This library provides:
 
--   A custom **Tensor** implementation with shape handling and broadcasting
+-   A custom **Tensor** implementation with shape and stride handling and broadcasting
 -   A modular **autograd engine** for gradient computation
--   A structured set of **mathematical operations** (elementwise, reduction, linear algebra, etc.)
+-   A structured set of **mathematical operations** (elementwise, reduction, linear algebra, convolution, etc.)
 -   Built-in **optimizers** and **learning rate schedulers**
 -   A clean separation between forward operations and backward gradient logic
 
@@ -39,22 +39,33 @@ This project is heavily inspired by the internal design philosophies of modern f
 
 Organized by category:
 
--   **Elementwise**: add, multiply, etc.
--   **Linear Algebra**: matrix operations
--   **Reduction**: sum, mean, max, min
--   **Broadcasting**: shape alignment and expansion
--   **Activations**: nonlinear functions
--   **Loss**: training objectives
+-   **Elementwise**: Add, Multiply, etc.
+-   **Linear Algebra**: Matrix Operations
+-   **Convolution**: Conv1D, Conv2D, Conv3D
+-   **Pooling**: Max and Min Pooling
+-   **Reduction**: Sum, Mean, Max, Min
+-   **Broadcasting**: Shape Alignment and Expansion
+-   **Activations**: Nonlinear Functions
+-   **Loss**: Training objectives
 
 ### Optimizers
 
 -   SGD (Stochastic Gradient Descent)
+-   SGD with Momentum
 -   Adam
+-   AdamW
 
 ### Learning Rate Schedulers
 
 -   StepLR
 -   ExponentialLR
+
+### Modules
+
+-   Linear Layers
+-   Activation Layers (e.g. ReLULayer, SigmoidLayer, etc.)
+-   Convolution Layers
+-   Loss Layers (Not directly included in a model)
 
 * * *
 
@@ -68,6 +79,7 @@ The library is structured to clearly separate responsibilities:
     tensor/          # Core tensor abstraction  
     memory/          # Memory management (allocator, storage)  
     optimizers/      # Optimization algorithms  
+    module/          # Neural network layers
     schedulers/      # Learning rate scheduling  
     utils/           # Shape and utility functions
 
@@ -95,7 +107,7 @@ The library is structured to clearly separate responsibilities:
     cd Small-ML-Library
     cmake -S . -B build -G "Visual Studio 17 2022" -A x64 # Visual Studio build example, you may modify for your specific system
 
-### Run Tests
+### Run Examples
 
     cd bin       # Binaries are generated into this bin directory
     ./MLExample.exe # Windows example

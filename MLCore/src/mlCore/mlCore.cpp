@@ -1,3 +1,0 @@
-/// mlCore.cpp
-
-namespace MLCore{}

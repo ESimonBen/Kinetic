@@ -1,0 +1,210 @@
+/// reductionGradFn.inl
+#include <iostream>
+#include <stdexcept>
+#include <kinetic/operations/scalar/scalar.h>
+#include <kinetic/operations/broadcast/broadcast.h>
+
+namespace Kinetic::AutoGrad {
+	template <typename T>
+	GlobalSumGradFn<T>::GlobalSumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a)
+		: GradFn<T>(a), inputShape(a->shape)
+	{}
+	
+	template <typename T>
+	void GlobalSumGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		if (gradOutput.NumElements() != 1) {
+			throw std::runtime_error("ERROR: GlobalSumGradFn: Expected scalar tensor");
+		}
+
+		TensorCore::Tensor<T> input{ this->inputs[0] };
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor gradientOut = gradOutput.Detach();
+
+		auto gradInput = Operations::ExpandToShape(gradientOut, inputShape);
+
+		input.Backward(gradInput);
+	}
+	
+	template <typename T>
+	GlobalMaxGradFn<T>::GlobalMaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T maxValue)
+		: GradFn<T>(a), inputShape(a->shape), maxValue(maxValue)
+	{}
+	
+	template <typename T>
+	void GlobalMaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		if (gradOutput.NumElements() != 1) {
+			throw std::runtime_error("ERROR: GlobalMaxGradFn: Expected a 1D tensor");
+		}
+
+		TensorCore::Tensor<T> input{this->inputs[0]};
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+		TensorCore::Tensor<T> gradInput{ inputShape, input.GetAllocator() };
+
+		T gradScalar = gradOutput[0];
+
+		size_t size = gradInput.NumElements();
+		size_t count = 0;
+
+		// May change implementation to split the gradient over all the max elements
+		// in the tensor rather than setting all of the max elements to the max gradient (for stability's sake)
+		for (size_t i = 0; i < size; ++i) {
+			if (input[i] == maxValue) {
+				count++;
+			}
+		}
+
+		for (size_t i = 0; i < size; ++i) {
+			gradInput[i] = (input[i] == maxValue) ? gradScalar / count : 0;
+		}
+
+		input.Backward(gradInput);
+	}
+	
+	template <typename T>
+	GlobalMinGradFn<T>::GlobalMinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T minValue)
+		: GradFn<T>(a), inputShape(a->shape), minValue(minValue)
+	{}
+	
+	template <typename T>
+	void GlobalMinGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		if (gradOutput.NumElements() != 1) {
+			throw std::runtime_error("ERROR: GlobalMinGradFn: Expected a 1D tensor");
+		}
+
+		TensorCore::Tensor<T> input{this->inputs[0]};
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+		TensorCore::Tensor<T> gradInput{ inputShape, input.GetAllocator() };
+
+		T gradScalar = gradOutput[0];
+
+		size_t size = gradInput.NumElements();
+		size_t count = 0;
+
+		// May change implementation to split the gradient over all the max elements in the tensor 
+		// rather than setting all of the max elements to the max gradient (for stability's sake)
+		for (size_t i = 0; i < size; ++i) {
+			if (input[i] == minValue) {
+				count++;
+			}
+		}
+
+		for (size_t i = 0; i < size; ++i) {
+			gradInput[i] = (input[i] == minValue) ? gradScalar / count : 0;
+		}
+
+		input.Backward(gradInput);
+	}
+	
+	template <typename T>
+	AxisSumGradFn<T>::AxisSumGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, size_t axis, bool keepDims)
+		: GradFn<T>(a), m_InputShape(a->shape), m_Axis(axis), m_KeepDims(keepDims) {
+		if (m_Axis >= m_InputShape.Rank()) {
+			throw std::invalid_argument("ERROR: AxisSumGradFn: Axis must be within shape rank");
+		}
+	}
+	
+	template <typename T>
+	void AxisSumGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		TensorCore::Tensor<T> input{this->inputs[0]};
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+
+		if (!m_KeepDims) {
+			gradientOut = Operations::Unsqueeze(gradientOut, m_Axis);
+		}
+
+		TensorCore::Tensor<T> gradInput = Operations::ExpandToShape(gradientOut, m_InputShape);
+
+		input.Backward(gradInput);
+	}
+	
+	template <typename T>
+	AxisMaxGradFn<T>::AxisMaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, size_t axis, bool keepDims)
+		: GradFn<T>(a), m_Axis(axis), m_KeepDims(keepDims)
+	{}
+	
+	template <typename T>
+	void AxisMaxGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		TensorCore::Tensor<T> input{ this->inputs[0] };
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor<T> inp = input.Detach();
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+
+		if (!m_KeepDims) {
+			gradientOut = Operations::Unsqueeze(gradientOut, m_Axis);
+		}
+
+		TensorCore::Tensor<T> axisMax = Operations::AxisMax(inp, m_Axis, true); /// Recalculating the max we got (maybe save the max ahead of time rather than recalculating)
+		TensorCore::Tensor<T> maxExpanded = Operations::ExpandToShape(axisMax, inp.GetShape());
+
+		TensorCore::Tensor<T> gradExpanded = Operations::ExpandToShape(gradientOut, input.GetShape());
+
+		TensorCore::Tensor<T> mask = Operations::Equal(input, maxExpanded);
+
+		TensorCore::Tensor<T> count = Operations::AxisSum(mask, m_Axis, true);
+		TensorCore::Tensor<T> countExpanded = Operations::ExpandToShape(count, inp.GetShape());
+
+		TensorCore::Tensor<T> div = Operations::Divide(gradExpanded, countExpanded);
+		TensorCore::Tensor<T> gradInput = Operations::Multiply(mask, div);
+
+		input.Backward(gradInput);
+	}
+	
+	template <typename T>
+	AxisMinGradFn<T>::AxisMinGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, size_t axis, bool keepDims)
+		: GradFn<T>(a), m_Axis(axis), m_KeepDims(keepDims)
+	{}
+	
+	template <typename T>
+	void AxisMinGradFn<T>::Backward(const TensorCore::Tensor<T>& gradOutput) {
+		TensorCore::Tensor<T> input{ this->inputs[0] };
+
+		if (!input.RequiresGrad()) {
+			return;
+		}
+
+		TensorCore::Tensor<T> inp = input.Detach();
+		TensorCore::Tensor<T> gradientOut = gradOutput.Detach();
+
+		if (!m_KeepDims) {
+			gradientOut = Operations::Unsqueeze(gradientOut, m_Axis);
+		}
+
+		TensorCore::Tensor<T> axisMin = Operations::AxisMin(inp, m_Axis, true); /// Recalculating the max we got (maybe save the max ahead of time rather than recalculating)
+		TensorCore::Tensor<T> minExpanded = Operations::ExpandToShape(axisMin, inp.GetShape());
+
+		TensorCore::Tensor<T> gradExpanded = Operations::ExpandToShape(gradientOut, input.GetShape());
+
+		TensorCore::Tensor<T> mask = Operations::Equal(input, minExpanded);
+
+		TensorCore::Tensor<T> count = Operations::AxisSum(mask, m_Axis, true);
+		TensorCore::Tensor<T> countExpanded = Operations::ExpandToShape(count, inp.GetShape());
+
+		TensorCore::Tensor<T> div = Operations::Divide(gradExpanded, countExpanded);
+		TensorCore::Tensor<T> gradInput = Operations::Multiply(mask, div);
+
+		input.Backward(gradInput);
+	}
+}

@@ -1,0 +1,133 @@
+ /// activationGradFn.h
+#pragma once
+#include <kinetic/tensor/tensor.h>
+#include <kinetic/autograd/gradientFn.h>
+
+namespace Kinetic::AutoGrad {
+	/// <summary>
+	/// Template class that implements the gradient function for the ReLU activation (inherits from GradFn) and performs the backward pass to compute input gradients.
+	/// </summary>
+	/// <typeparam name="T">Element type of the tensors operated on (e.g., float, double).</typeparam>
+	template <typename T>
+	class ReLUGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructs a ReLUGradFn by initializing the base GradFn with the provided implementation pointer.
+		/// </summary>
+		/// <typeparam name="T">The element type (e.g., numeric or tensor element type) used by the gradient function.</typeparam>
+		/// <param name="a">A shared_ptr to a GradFn::Impl that supplies the underlying implementation; forwarded to the base GradFn constructor.</param>
+		ReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a);
+
+		/// <summary>
+		/// Performs the backward pass for a ReLU activation. Validates shapes, builds the input gradient by masking the output gradient where the input is positive (gradInput[i] = gradOutput[i] if input[i] > 0, otherwise 0), and propagates it by calling input.Backward(gradInput). Throws std::runtime_error if the output gradient and input shapes differ. If the input does not require gradients, the function returns early without allocating or propagating.
+		/// </summary>
+		/// <typeparam name="T">Element type of the tensors (e.g., float, double, etc.).</typeparam>
+		/// <param name="gradOutput">Const reference to the gradient tensor with respect to the ReLU output. Must have the same shape as the stored input tensor.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+	};
+
+	/// <summary>
+	/// Gradient function object for the Leaky ReLU activation. Performs the backward pass to compute gradients with the configured negative-slope parameter (alpha).
+	/// </summary>
+	/// <typeparam name="T">Numeric type for tensor elements and gradients (for example, float or double).</typeparam>
+	template <typename T>
+	class LeakyReLUGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructor that creates a LeakyReLUGradFn and initializes it with a previous gradient function implementation and the leaky-ReLU alpha (negative slope).
+		/// </summary>
+		/// <typeparam name="T">The numeric type used for tensor values and the alpha parameter.</typeparam>
+		/// <param name="a">Shared ownership pointer to the underlying GradFn::Impl that this gradient function depends on (previous node/implementation).</param>
+		/// <param name="alpha">The leaky-ReLU negative-slope coefficient of type T; stored in the object for use during gradient computation.</param>
+		LeakyReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, T alpha);
+
+		/// <summary>
+		/// Computes the gradient of a LeakyReLU activation w.r.t. its input and propagates it to the previous node.
+		/// </summary>
+		/// <typeparam name="T">Numeric element type of the tensors (e.g., float, double).</typeparam>
+		/// <param name="gradOutput">Incoming gradient tensor (dL/dy) for the activation's output. Must have the same shape as the saved input; otherwise the function throws std::runtime_error.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+
+	private:
+		T alpha; /// Represents the multiplier (alpha) for elements <= 0
+	};
+
+	/// <summary>
+	/// Gradient function object for the PReLU activation that computes gradients with respect to the input and the alpha parameter during backpropagation.
+	/// </summary>
+	/// <typeparam name="T">Numeric element type of the tensors (e.g., float or double).</typeparam>
+	template <typename T>
+	class PReLUGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructs a PReLU gradient function object and registers its input tensors with the base GradFn.
+		/// </summary>
+		/// <typeparam name="T">The element type of the tensors (e.g., float, double).</typeparam>
+		/// <param name="a">Shared pointer to the input tensor (activations) for which the PReLU gradient will be computed.</param>
+		/// <param name="alpha">Shared pointer to the tensor containing PReLU slope parameters (alpha).</param>
+		PReLUGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> alpha);
+
+		/// <summary>
+		/// Performs the backward pass for a Parametric ReLU (PReLU) activation: computes gradients w.r.t. the input and the alpha parameter and propagates them through the autograd system.
+		/// </summary>
+		/// <typeparam name="T">Element type of the tensors (e.g., float, double). Determines the numeric type used for gradient computations.</typeparam>
+		/// <param name="gradOutput">Gradient of the loss with respect to the PReLU output. Must have the same shape as the input tensor; otherwise a std::runtime_error is thrown. Used to compute gradInput and gradAlpha and then passed to the inputs' Backward() methods.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+	};
+
+	/// <summary>
+	/// Gradient function object for the softmax operation. Performs the backward pass to propagate gradients through a softmax layer.
+	/// </summary>
+	/// <typeparam name="T">The numeric data type of the elements in the tensors (e.g., float, double).</typeparam>
+	template <typename T>
+	class SoftmaxGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructs a SoftmaxGradFn object, initializing the base GradFn with the provided input implementation and storing the provided output implementation.
+		/// </summary>
+		/// <typeparam name="T">The element/data type used by the gradient functions (e.g., float, double).</typeparam>
+		/// <param name="a">Shared pointer to a GradFn::Impl used to initialize the base gradient function (input implementation).</param>
+		/// <param name="output">Shared pointer to a GradFn::Impl that will be stored as the output implementation.</param>
+		SoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output);
+
+		/// <summary>
+		/// Performs the backward pass for a softmax activation, computing and propagating the gradient to the input tensor.
+		/// </summary>
+		/// <typeparam name="T">The element type of the tensors. Must be a floating-point type.</typeparam>
+		/// <param name="gradOutput">Gradient w.r.t. the softmax output. Must have the same shape as the stored input/output tensors.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+
+	private:
+		std::weak_ptr<TensorCore::TensorImpl<T>> m_OutputImpl; /// The output of the operation as a TensorImpl
+	};
+
+	/// <summary>
+	/// Template gradient function object that computes the gradient of a softmax operation along a specified axis, delegating to two underlying GradFn implementations as needed.
+	/// </summary>
+	/// <typeparam name="T">The numeric element type of the tensors (e.g., float, double) used by the gradient computations.</typeparam>
+	template <typename T>
+	class AxisSoftmaxGradFn : public GradFn<T> {
+	public:
+		/// <summary>
+		/// Constructs an AxisSoftmaxGradFn that computes the softmax gradient along a specified axis.
+		/// </summary>
+		/// <typeparam name="T">The numeric type used for gradients and internal computations (e.g., float or double).</typeparam>
+		/// <param name="a">Shared pointer to a GradFn::Impl used to initialize the base GradFn (previous/input gradient function).</param>
+		/// <param name="output">Shared pointer to a GradFn::Impl stored as the output implementation (output gradient function).</param>
+		/// <param name="axis">The axis (dimension) along which the softmax gradient is computed.</param>
+		AxisSoftmaxGradFn(std::shared_ptr<TensorCore::TensorImpl<T>> a, std::shared_ptr<TensorCore::TensorImpl<T>> output, size_t axis);
+
+		/// <summary>
+		/// Computes and propagates the gradient of a softmax operation along the configured axis. If the input does not require gradients, the function returns early.
+		/// </summary>
+		/// <typeparam name="T">The element type of the tensors (e.g., float, double).</typeparam>
+		/// <param name="gradOutput">Gradient of the loss with respect to the softmax output (dL/dy). Provided as a tensor with the same shape as the output.</param>
+		virtual void Backward(const TensorCore::Tensor<T>& gradOutput) override;
+
+	private:
+		std::weak_ptr<TensorCore::TensorImpl<T>> m_OutputImpl; /// The output of the operation as a TensorImpl
+		size_t m_Axis; /// Represents the axis that was chosen to Softmax
+	};
+}
+
+#include "activationGradFn.inl"

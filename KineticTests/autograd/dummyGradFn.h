@@ -1,0 +1,32 @@
+/// dummyGradFn.h
+#pragma once
+#include <mlCore/tensor/tensor.h>
+#include <mlCore/autograd/gradientFn.h>
+
+using namespace Kinetic::AutoGrad;
+
+template <typename T>
+class DummyGradFn : public GradFn<T> {
+public:
+    using Impl = Kinetic::TensorCore::TensorImpl<T>;
+
+    DummyGradFn(std::shared_ptr<Impl> impl)
+        : GradFn<T>(std::move(impl))
+    {}
+
+    DummyGradFn(std::vector<std::shared_ptr<Impl>> impls)
+        : GradFn<T>(std::move(impls))
+    {}
+
+    void Backward(const Kinetic::TensorCore::Tensor<T>&) override{
+        /// No implementation here
+    }
+
+    auto GetInput(size_t i) {
+        return this->Input(i);
+    }
+
+    auto GetInputs() {
+        return this->Inputs();
+    }
+};

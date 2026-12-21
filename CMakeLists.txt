@@ -1,7 +1,7 @@
 # Root CMakeLists
 cmake_minimum_required(VERSION 3.20)
 
-project(Small-ML-Library VERSION 0.1 LANGUAGES CXX)
+project(Kinetic VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -27,14 +27,14 @@ set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug>:ProgramDatabase>")
 # Enable testing
 enable_testing()
 
-option(MLCORE_BUILD_BENCHMARKS "Build the benchmarks suite (requires network access for FetchContent)" OFF)
+option(KINETIC_BUILD_BENCHMARKS "Build the benchmarks suite (requires network access for FetchContent)" OFF)
 
-add_subdirectory(MLCore)
-add_subdirectory(MLExamples)
-add_subdirectory(MLTests)
+add_subdirectory(KineticCore)
+add_subdirectory(KineticExample)
+add_subdirectory(KineticTests)
 
-if (MLCORE_BUILD_BENCHMARKS)
-    add_subdirectory(MLBenchmarks)
+if (KINETIC_BUILD_BENCHMARKS)
+    add_subdirectory(KineticBenchmarks)
 endif()
 
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT MLExample)
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT KineticExample)
